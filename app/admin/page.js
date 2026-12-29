@@ -1,52 +1,87 @@
 import { connection } from "next/server";
 import { apps } from "./apps";
+import { ago } from "./format";
+import { getAppStatus } from "./status";
 import styles from "./admin.module.css";
 
 export const metadata = {
   title: "Tucanico admin",
 };
 
-const TIMEOUT_MS = 8000;
+const LEVEL_CLASSES = { ok: styles.ok, up: styles.ok, error: styles.error, down: styles.error };
 
-async function checkApp(app) {
-  const startedAt = performance.now();
-  try {
-    const response = await fetch(app.url, {
-      cache: "no-store",
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-    });
-    const ms = Math.round(performance.now() - startedAt);
-    await response.body?.cancel();
-    return { ...app, up: response.ok, detail: `HTTP ${response.status}, ${ms} ms` };
-  } catch (error) {
-    const detail = error.name === "TimeoutError" ? "Timed out" : "Could not connect";
-    return { ...app, up: false, detail };
-  }
+const levelClass = (level) => (level ? (LEVEL_CLASSES[level] ?? styles.warning) : undefined);
+
+function Monitor({ monitor: { value, error } }) {
+  if (error) return <p className={styles.warning}>Better Stack unavailable: {error}</p>;
+  return (
+    <p className={styles.detail}>
+      {value.availability}% uptime and {value.incidents} incidents in the last 30 days. Checked{" "}
+      {ago(value.checkedAt)} by{" "}
+      <a href={value.url} target="_blank" rel="noreferrer">
+        Better Stack
+      </a>
+      .
+    </p>
+  );
+}
+
+function Section({ title, rows }) {
+  return (
+    <section className={styles.section}>
+      <h3 className={styles.sectionTitle}>{title}</h3>
+      <dl className={styles.rows}>
+        {rows.map(({ label, value, detail, level }) => (
+          <div key={label} className={styles.row}>
+            <dt>{label}</dt>
+            <dd>
+              <span className={levelClass(level)}>{value}</span>
+              {detail && <span className={styles.detail}>{detail}</span>}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
+function App({ name, url, monitor, sections }) {
+  const status = monitor.value?.status ?? "unknown";
+  return (
+    <article className={styles.app}>
+      <header className={styles.header}>
+        <h2 className={styles.name}>
+          <a href={url} target="_blank" rel="noreferrer">
+            {name}
+          </a>
+        </h2>
+        <strong className={`${styles.status} ${levelClass(status)}`}>{status}</strong>
+      </header>
+      <Monitor monitor={monitor} />
+      {sections.error ? (
+        <p className={styles.warning}>App details unavailable: {sections.error}</p>
+      ) : (
+        <div className={styles.sections}>
+          {sections.value.map((section) => (
+            <Section key={section.title} {...section} />
+          ))}
+        </div>
+      )}
+    </article>
+  );
 }
 
 export default async function AdminPage() {
   // Without this the checks would run once at build time and be served forever.
   await connection();
-  const results = await Promise.all(apps.map(checkApp));
-  const checkedAt = new Date().toISOString().slice(0, 19).replace("T", " ");
+  const results = await Promise.all(apps.map(getAppStatus));
 
   return (
     <main className={styles.page}>
       <h1 className={styles.title}>App status</h1>
-      <ul className={styles.list}>
-        {results.map(({ name, url, up, detail }) => (
-          <li key={url} className={styles.app}>
-            <div className={styles.info}>
-              <a href={url} target="_blank" rel="noreferrer">
-                {name}
-              </a>
-              <span className={styles.detail}>{detail}</span>
-            </div>
-            <strong className={up ? styles.up : styles.down}>{up ? "Up" : "Down"}</strong>
-          </li>
-        ))}
-      </ul>
-      <p className={styles.detail}>Checked {checkedAt} UTC. Reload to check again.</p>
+      {results.map((result) => (
+        <App key={result.name} {...result} />
+      ))}
     </main>
   );
 }

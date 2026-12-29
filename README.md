@@ -10,8 +10,17 @@ npm run build
 
 ## Admin
 
-`admin.tucanico.dev` shows the live status of the apps listed in `app/admin/apps.js`.
+`admin.tucanico.dev` shows the status of the apps listed in `app/admin/apps.js`. Better Stack says whether each app is up. The rest comes from the app's own `/api/status`.
 
-- Set `ADMIN_PASSWORD` in `.env.local` for local use, and in the Vercel project for production. Without it, the admin rejects every login.
-- The browser asks for a username and a password. Any username works.
-- Locally, open http://admin.localhost:3000 while `npm run dev` is running.
+Set these in `.env.local` for local use, and in the Vercel project for production:
+
+| Variable | Use |
+| --- | --- |
+| `ADMIN_PASSWORD` | Login password. Any username works. Without it, every login is rejected. |
+| `BETTERSTACK_API_TOKEN` | Reads the monitors |
+| `BETTERSTACK_TUCANICO_MONITOR_ID` | Tucanico TV monitor |
+| `BETTERSTACK_BUFALA_MONITOR_ID` | Bufala monitor |
+| `TUCANICO_STATUS_TOKEN` | Reads Tucanico TV's `/api/status` |
+| `BUFALA_STATUS_TOKEN` | Reads Bufala's `/api/status` |
+
+Locally, open http://admin.localhost:3000 while `npm run dev` is running.
