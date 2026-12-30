@@ -2,7 +2,7 @@
 
 What every app answers at `/api/status`, so that the admin can show any app without code written for it.
 
-Status: in use. The admin reads it from any answer with a `schema` field, and still reads the old formats of Tucanico TV and Bufala until both have moved. If something in an answer does not fit, the page says what.
+Status: in use. Every app in the admin sends it, and the admin reads no other format. If something in an answer does not fit, the page says what.
 
 ## Rules
 
@@ -103,29 +103,6 @@ A figure listed here is not repeated in `sections`.
   "deadlines": [{ "id": "trial-end", "date": "2026-02-10", "what": "Free trial ends" }]
 }
 ```
-
-## Where today's fields go
-
-| Tucanico TV | New place |
-| --- | --- |
-| `at` | `generatedAt` |
-| `level`, `site` | Dropped: the admin works out the total, and the checks cover the rest |
-| `checks` | Section "Checks", without `nightly`, `disk`, `storagebox-space` and `memory` |
-| `nightly.catalogue`, `nightly.backup` | Section "Nightly jobs". A job that never ran is an `error` on its own item |
-| `server` | `usage`: disk, storage box, memory and traffic. The processor stays in "Checks" |
-| `streams`, `waiting`, `costs` | Section "Usage" |
-| `accounts` | One item with totals. The list of people goes away |
-| `deploy` | `deploy`. If the deploy failed, also an item with `error` |
-
-| Bufala | New place |
-| --- | --- |
-| `project`, `version` | `app`, `deploy.version` |
-| `health` | Section "Health": the hourly check, `error` after 75 minutes of silence, and one item per service |
-| `checks` | Section "Checks made by users", one item per period and channel |
-| `whatsapp` | `usage` for the two limits, and an item for failed replies |
-| `workerProblems` | Section "Email worker", one item per problem and day |
-| `errors` | Dropped: each part that could not be read is `unknown` in its own place |
-| `deadlines` | `deadlines`, with an `id` |
 
 ## Changing the format
 

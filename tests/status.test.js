@@ -7,13 +7,12 @@ const app = {
   statusUrl: "https://example.com/api/status",
   statusTokenEnv: "EXAMPLE_STATUS_TOKEN",
   monitorIdEnv: "EXAMPLE_MONITOR_ID",
-  meters: () => [],
-  sections: (data) => [{ title: data.title.trim(), rows: [] }],
 };
 
 const monitor = {
   data: { attributes: { status: "up", last_checked_at: "2026-01-01T00:00:00Z", web_url: "https://monitor.example.com/1" } },
 };
+const details = { schema: 1, deploy: { version: "1" }, usage: [], sections: [], deadlines: [] };
 const sla = { data: { attributes: { availability: 99.9, number_of_incidents: 2 } } };
 
 let answers;
@@ -23,7 +22,7 @@ beforeEach(() => {
   vi.stubEnv("BETTERSTACK_API_TOKEN", "monitor-token");
   vi.stubEnv("EXAMPLE_MONITOR_ID", "1");
   answers = {
-    app: () => Response.json({ title: "Details" }),
+    app: () => Response.json(details),
     monitor: () => Response.json(monitor),
     sla: () => Response.json(sla),
   };
@@ -55,7 +54,7 @@ test("joins the monitor and the app's own details", async () => {
         incidents: 2,
       },
     },
-    details: { value: { meters: [], sections: [{ title: "Details", rows: [] }] } },
+    details: { value: { meters: [], sections: [{ title: "Deploy", rows: [{ label: "Version", value: "1" }] }] } },
   });
 });
 
@@ -69,9 +68,9 @@ test("each service only receives its own token", async () => {
 
 test("a failing monitor still leaves the app's details", async () => {
   answers.sla = () => new Response(null, { status: 401 });
-  const { monitor: failed, details } = await getAppStatus(app);
+  const { monitor: failed, details: own } = await getAppStatus(app);
   expect(failed).toEqual({ error: "HTTP 401" });
-  expect(details.value.sections).toHaveLength(1);
+  expect(own.value.sections).toHaveLength(1);
 });
 
 test.each([
@@ -86,11 +85,17 @@ test.each([
   expect(working.value.status).toBe("up");
 });
 
-test("a changed answer is reported instead of breaking the page", async () => {
+test("a changed answer is explained instead of breaking the page", async () => {
   const log = vi.spyOn(console, "error").mockImplementation(() => {});
-  answers.app = () => Response.json({});
-  expect((await getAppStatus(app)).details).toEqual({ error: "Unexpected format" });
+  answers.app = () => Response.json({ ...details, schema: 2 });
+  expect((await getAppStatus(app)).details).toEqual({ error: "Unexpected format, schema 2 is not supported" });
   expect(log).toHaveBeenCalledOnce();
+});
+
+test("an answer that breaks the reader does not show its error", async () => {
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  answers.app = () => Response.json({ ...details, sections: [{ title: "A", items: [null] }] });
+  expect((await getAppStatus(app)).details.error).toMatch(/^Unexpected format/);
 });
 
 test("a missing variable is named", async () => {
@@ -100,20 +105,4 @@ test("a missing variable is named", async () => {
   expect(noId.error).toBe("EXAMPLE_MONITOR_ID is not set");
   expect(details.error).toBe("EXAMPLE_STATUS_TOKEN is not set");
   expect(fetch).not.toHaveBeenCalled();
-});
-
-test("an answer in the common format is read without the app's own code", async () => {
-  answers.app = () =>
-    Response.json({ schema: 1, deploy: { version: "1" }, usage: [], sections: [], deadlines: [] });
-  const { details } = await getAppStatus({ ...app, meters: undefined, sections: undefined });
-  expect(details.value.sections).toEqual([{ title: "Deploy", rows: [{ label: "Version", value: "1" }] }]);
-});
-
-test("the page is told what is wrong with a common format answer", async () => {
-  vi.spyOn(console, "error").mockImplementation(() => {});
-  answers.app = () => Response.json({ schema: 2 });
-  expect((await getAppStatus(app)).details.error).toBe("Unexpected format, schema 2 is not supported");
-  answers.app = () => Response.json({ title: "old" });
-  const { details } = await getAppStatus({ ...app, meters: undefined, sections: undefined });
-  expect(details.error).toBe("Unexpected format, schema is missing");
 });

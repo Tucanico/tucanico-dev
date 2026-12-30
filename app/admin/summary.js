@@ -8,9 +8,7 @@ export const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1)
 export function problemsOf({ details }) {
   const { meters = [], sections = [] } = details.value ?? {};
   const rows = [
-    ...meters
-      .filter(({ counted }) => counted)
-      .map(({ label, value, total, level }) => ({ label, value: total ? `${value} of ${total}` : value, level })),
+    ...meters.map(({ label, value, total, level }) => ({ label, value: total ? `${value} of ${total}` : value, level })),
     ...sections.flatMap((section) => section.rows),
   ].filter(isProblem);
   return [...rows.filter(isError), ...rows.filter((row) => !isError(row))];

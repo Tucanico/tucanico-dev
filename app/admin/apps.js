@@ -1,6 +1,3 @@
-import { bufalaMeters, tucanicoTvMeters } from "./meters";
-import { bufalaSections, tucanicoTvSections } from "./sections";
-
 export const apps = [
   {
     name: "Tucanico TV",
@@ -8,8 +5,6 @@ export const apps = [
     statusUrl: "https://tv.tucanico.dev/api/status",
     statusTokenEnv: "TUCANICO_STATUS_TOKEN",
     monitorIdEnv: "BETTERSTACK_TUCANICO_MONITOR_ID",
-    meters: tucanicoTvMeters,
-    sections: tucanicoTvSections,
   },
   {
     name: "Bufala",
@@ -17,8 +12,6 @@ export const apps = [
     statusUrl: "https://bufala.app/api/status",
     statusTokenEnv: "BUFALA_STATUS_TOKEN",
     monitorIdEnv: "BETTERSTACK_BUFALA_MONITOR_ID",
-    meters: bufalaMeters,
-    sections: bufalaSections,
   },
   {
     name: "Arda Archive",

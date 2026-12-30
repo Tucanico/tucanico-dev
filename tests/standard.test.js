@@ -16,8 +16,8 @@ afterEach(() => vi.useRealTimers());
 test("the documented example is read whole", () => {
   expect(readStandard(example())).toEqual({
     meters: [
-      { label: "Server disk", value: "6.9 GB", total: "37 GB", share: 6.9 / 37, level: "ok", counted: true },
-      { label: "WhatsApp messages today", value: 290, total: "300", share: 290 / 300, level: "warning", counted: true },
+      { label: "Server disk", value: "6.9 GB", total: "37 GB", share: 6.9 / 37, level: "ok" },
+      { label: "WhatsApp messages today", value: 290, total: "300", share: 290 / 300, level: "warning" },
     ],
     sections: [
       {
@@ -60,6 +60,16 @@ test("problems are counted from usage, items and deadlines, once each", () => {
   ]);
 });
 
+test.each([
+  ["2026-01-09", "Overdue", "error"],
+  ["2026-02-09", "30 days left", "warning"],
+  ["2026-02-10", "31 days left", undefined],
+])("a deadline on %s shows as %s", (date, value, level) => {
+  const data = { ...example(), deadlines: [{ date, what: "Renew" }] };
+  const { rows } = readStandard(data).sections.find(({ title }) => title === "Deadlines");
+  expect(rows).toEqual([{ label: date, problem: "Renew", value, detail: "Renew", level }]);
+});
+
 test("usage that could not be read is a problem, and units are shown", () => {
   const data = example();
   data.usage = [
@@ -83,6 +93,7 @@ test("empty lists and unknown fields are fine", () => {
 });
 
 test.each([
+  ["schema is missing", (data) => delete data.schema],
   ["schema 2 is not supported", (data) => (data.schema = 2)],
   ["usage is not a list", (data) => delete data.usage],
   ["deploy is missing", (data) => delete data.deploy],
