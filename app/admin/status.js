@@ -25,11 +25,20 @@ export async function getJson(url, tokenEnv) {
   }
 }
 
-async function getMonitor(app) {
-  const id = process.env[app.monitorIdEnv];
-  if (!id) throw new Error(`${app.monitorIdEnv} is not set`);
+function monitorUrl(idEnv) {
+  const id = process.env[idEnv];
+  if (!id) throw new Error(`${idEnv} is not set`);
+  return `${BETTERSTACK_API}/${encodeURIComponent(id)}`;
+}
 
-  const url = `${BETTERSTACK_API}/${encodeURIComponent(id)}`;
+// Whether an app is up, without the details that only the admin may show.
+export async function getMonitorStatus(idEnv) {
+  const monitor = await getJson(monitorUrl(idEnv), "BETTERSTACK_API_TOKEN");
+  return monitor.data.attributes.status;
+}
+
+async function getMonitor(app) {
+  const url = monitorUrl(app.monitorIdEnv);
   const [monitor, sla] = await Promise.all([
     getJson(url, "BETTERSTACK_API_TOKEN"),
     getJson(`${url}/sla?from=now-30d`, "BETTERSTACK_API_TOKEN"),

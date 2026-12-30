@@ -1,16 +1,95 @@
-.home {
-  flex-direction: column;
-  gap: 1.5rem;
-  text-align: center;
-  font-size: 1.5rem;
-  font-weight: 500;
+.page {
+  composes: page from "./admin/ui.module.css";
 }
 
-.home p {
+.title {
+  margin: 2.5rem 0 0.8rem;
+  font-size: clamp(2rem, 4.5vw, 3.4rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.status {
+  min-height: 1.4em;
   margin: 0;
+  color: var(--muted);
 }
 
-.logo {
-  width: 11rem;
-  height: 11rem;
+.status span::before {
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-right: 0.5rem;
+  border-radius: 50%;
+  background: var(--ok);
+  content: "";
+}
+
+.down span::before {
+  background: var(--error);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: 1.2rem;
+  margin: 2.2rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: block;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: var(--surface);
+  text-decoration: none;
+}
+
+.card:hover {
+  outline: 3px solid var(--accent);
+}
+
+.card h2 {
+  margin: 0 1.3rem;
+  padding-top: 1.1rem;
+  font-size: 1.35rem;
+  font-weight: 600;
+}
+
+.card p {
+  margin: 0 1.3rem;
+  padding-bottom: 1.3rem;
+  color: var(--muted);
+}
+
+.image {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+
+.icon {
+  padding: 11%;
+  background: var(--raised);
+  object-fit: contain;
+}
+
+.footer {
+  color: var(--muted);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .card {
+    transition: transform 0.2s;
+  }
+
+  .card:hover {
+    transform: scale(1.015);
+  }
 }

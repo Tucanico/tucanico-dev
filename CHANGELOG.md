@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-30 12:46 — feat(site): a page for the apps
+
+`tucanico.dev` was empty. It now shows the public apps, with a picture and a line for each, and says whether they all work. The status comes from the monitors the admin already reads, through `/up`, which answers with nothing but the names of the apps that are down and asks Better Stack at most once a minute. It is loaded after the page, so a slow answer never delays it. The line stays hidden rather than guess when an app is not watched.
+
 ## 2026-12-30 12:15 — refactor(admin): only the common status format
 
 Tucanico TV and Bufala now send the common format too, so the code that read their old ones is gone, with its tests. An answer without `schema` is reported on the page as "schema is missing".

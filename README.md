@@ -10,6 +10,10 @@ npm test
 npm run build
 ```
 
+## Public page
+
+`tucanico.dev` shows the apps listed in `app/sites.js`. Its status line needs the `BETTERSTACK_` variables below, one monitor for each app with a `monitorIdEnv`. If one is missing or Better Stack does not answer, the line stays hidden.
+
 ## Admin
 
 `admin.tucanico.dev` shows the status of the apps listed in `app/admin/apps.js`. Better Stack says whether each app is up. The rest comes from the app's own `/api/status`.
@@ -24,6 +28,7 @@ Set these in `.env.local` for local use, and in the Vercel project for productio
 | `BETTERSTACK_BUFALA_MONITOR_ID` | Bufala monitor |
 | `BETTERSTACK_ARDA_MONITOR_ID` | Arda Archive monitor |
 | `BETTERSTACK_PORTFOLIO_MONITOR_ID` | Portfolio monitor |
+| `BETTERSTACK_JOKES_MONITOR_ID` | Very Bad Jokes monitor, for the public page |
 | `TUCANICO_STATUS_TOKEN` | Reads Tucanico TV's `/api/status` |
 | `BUFALA_STATUS_TOKEN` | Reads Bufala's `/api/status` |
 | `ARDA_STATUS_TOKEN` | Reads Arda Archive's `/api/status` |

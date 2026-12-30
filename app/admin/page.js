@@ -1,7 +1,7 @@
 import { connection } from "next/server";
+import Header from "../header";
 import { apps } from "./apps";
 import { ago } from "./format";
-import Header from "./header";
 import { isError } from "./levels";
 import { getAppStatus } from "./status";
 import { appBadge, capitalize, problemsOf, sectionBadge } from "./summary";
@@ -138,7 +138,7 @@ export default async function AdminPage() {
 
   return (
     <>
-      <Header>
+      <Header name="Tucanico admin">
         <form action="/signout" method="post">
           <button type="submit" className={ui.secondaryButton}>
             Sign out

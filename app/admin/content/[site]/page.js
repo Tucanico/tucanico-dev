@@ -2,7 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import { findSite, hasSession } from "../access";
 import Editor from "../editor";
 import { GitHubError, readFile } from "../github";
-import Header from "../../header";
+import Header from "../../../header";
 import ui from "../../ui.module.css";
 
 export const metadata = {
@@ -27,7 +27,7 @@ export default async function ContentPage({ params }) {
 
   return (
     <>
-      <Header />
+      <Header name="Tucanico admin" />
       <main className={ui.page}>
         <h1 className={ui.pageTitle}>{app.name} content</h1>
         {error ? (
