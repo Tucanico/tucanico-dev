@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-30 10:08 — feat(admin): Bufala problems follow its status format
+
+The Bufala section was built from one healthy answer, so its problems were shown as raw data. It now follows the documented format. The hourly check counts as down after 75 minutes of silence, and each failing service is named. WhatsApp use above 80% of a limit, failed replies, email worker problems and parts that could not be read are warnings. A part that comes back empty no longer hides the rest of the section.
+
 ## 2026-12-30 10:06 — ci: checks on every push and pull request
 
 Lint and tests only helped when someone remembered to run them. GitHub Actions now runs lint, tests and the build on every push to `main` and on every pull request. It uses no secrets, because the tests never call a real service. It does not hold back Vercel, which deploys on its own.

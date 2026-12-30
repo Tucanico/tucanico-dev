@@ -35,8 +35,9 @@ const tucanicoTv = () => ({
 
 const bufala = () => ({
   version: "0123456",
+  generatedAt: NOW.toISOString(),
   deadlines: [],
-  health: { checkedAt: NOW - 5 * 60000, failing: [] },
+  health: { checkedAt: new Date(NOW - 5 * 60000).toISOString(), failing: [] },
   checks: { today: {}, month: { email: { no_signs: 1, scam: 2 } } },
   whatsapp: {
     messagesToday: 4,
@@ -74,22 +75,82 @@ test("Tucanico TV problems keep their level and message", () => {
 
 test("Bufala without problems is all ok", () => {
   const sections = bufalaSections(bufala());
-  expect(row(sections, "Failing sources")).toMatchObject({ value: "None, checked 5 min ago", level: "ok" });
-  expect(row(sections, "Errors")).toMatchObject({ value: "None", level: "ok" });
+  expect(row(sections, "Hourly check")).toMatchObject({ value: "Running", detail: "last ran 5 min ago", level: "ok" });
+  expect(row(sections, "Services")).toMatchObject({ value: "All answered", level: "ok" });
+  expect(row(sections, "Status parts not read")).toMatchObject({ value: "None", level: "ok" });
+  expect(row(sections, "Problems")).toMatchObject({ value: "None", level: "ok" });
   expect(row(sections, "Failed replies, 24 h")).toMatchObject({ value: "none", level: "ok" });
   expect(row(sections, "Today").value).toBe("none");
   expect(row(sections, "This month, email").value).toBe("1 no signs, 2 scam");
 });
 
-test("Bufala problems are counted, described and marked", () => {
+test.each([
+  [75, "Running", "ok"],
+  [76, "Down", "error"],
+])("Bufala's hourly check, last run %i minutes before the answer, is %s", (minutes, value, level) => {
   const data = bufala();
-  data.health.failing = ["Source A"];
-  data.errors = ["First", { message: "Second" }];
-  data.whatsapp.failedReplies24h = { timeout: 2 };
+  data.health.checkedAt = new Date(NOW - minutes * 60000).toISOString();
+  expect(row(bufalaSections(data), "Hourly check")).toMatchObject({ value, level });
+});
+
+test("Bufala failing services are named", () => {
+  const data = bufala();
+  data.health.failing = [
+    { part: "web_risk", error: "http_401" },
+    { part: "new_part", error: "timeout" },
+  ];
   const sections = bufalaSections(data);
-  expect(row(sections, "Failing sources")).toMatchObject({ value: 1, detail: "Source A", level: "error" });
-  expect(row(sections, "Errors")).toMatchObject({ value: 2, detail: 'First; {"message":"Second"}', level: "error" });
-  expect(row(sections, "Failed replies, 24 h")).toMatchObject({ value: "2 timeout", level: "error" });
+  expect(row(sections, "Web Risk")).toMatchObject({ value: "Failing", detail: "http_401", level: "error" });
+  expect(row(sections, "new_part")).toMatchObject({ detail: "timeout", level: "error" });
+  expect(row(sections, "Services")).toBeUndefined();
+});
+
+test("Bufala worker problems and failed replies are warnings", () => {
+  const data = bufala();
+  const lastAt = new Date(NOW - 3600000).toISOString();
+  data.workerProblems = [
+    { day: "2026-01-10", kind: "health:app", detail: "timeout", times: 3, lastAt },
+    { day: "2026-01-09", kind: "alert_failed", detail: null, times: 1, lastAt },
+  ];
+  data.whatsapp.failedReplies24h = { code_131042: 3 };
+  const sections = bufalaSections(data);
+  expect(row(sections, "Hourly check: App failing")).toMatchObject({
+    value: "3 times",
+    detail: "timeout, on 2026-01-10, last 1 h ago",
+    level: "warning",
+  });
+  expect(row(sections, "Alert email not sent")).toMatchObject({
+    value: "Once",
+    detail: "on 2026-01-09, last 1 h ago",
+    level: "warning",
+  });
+  expect(row(sections, "Failed replies, 24 h")).toMatchObject({ value: "code 131042: 3", level: "warning" });
+});
+
+test.each([
+  ["Messages today", "messagesToday", 240],
+  ["Replies this month", "repliesThisMonth", 800],
+])("Bufala warns when %s goes over 80%% of the limit", (label, field, limit) => {
+  const data = bufala();
+  data.whatsapp[field] = limit;
+  expect(row(bufalaSections(data), label).level).toBe("ok");
+  data.whatsapp[field] = limit + 1;
+  expect(row(bufalaSections(data), label).level).toBe("warning");
+});
+
+test("Bufala parts that could not be read are shown as such", () => {
+  const data = { ...bufala(), version: null, health: null, checks: null, whatsapp: null, workerProblems: null };
+  data.errors = ["checks_unreadable", "usage_not_set_up"];
+  const sections = bufalaSections(data);
+  expect(row(sections, "Status parts not read")).toMatchObject({
+    value: "checks unreadable, usage not set up",
+    level: "warning",
+  });
+  for (const label of ["Checks", "WhatsApp", "Problems"]) {
+    expect(row(sections, label)).toMatchObject({ value: "Not read", level: "warning" });
+  }
+  expect(row(sections, "Hourly check").value).toBe("Not run yet");
+  expect(row(sections, "Version").value).toBe("Unknown");
 });
 
 test.each([

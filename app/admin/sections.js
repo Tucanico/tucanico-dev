@@ -76,23 +76,59 @@ export function tucanicoTvSections(data) {
   ];
 }
 
-const describe = (item) => (typeof item === "string" ? item : JSON.stringify(item));
+const BUFALA_PARTS = {
+  app: "App",
+  mistral: "Mistral",
+  web_risk: "Web Risk",
+  usage: "Usage",
+  whatsapp: "WhatsApp",
+  whatsapp_replies: "WhatsApp replies",
+};
 
-function problemRow(label, items) {
-  return {
-    label,
-    value: items.length === 0 ? "None" : items.length,
-    detail: items.map(describe).join("; "),
-    level: okLevel(items.length === 0),
-  };
-}
+const BUFALA_WORKER_PROBLEMS = {
+  limits: "Counters failed",
+  check: "Check refused, or app unreachable",
+  reply: "Cloudflare refused a reply",
+  alert_failed: "Alert email not sent",
+};
+
+// The check runs every hour, so a longer silence means that it stopped.
+const HEALTH_MAX_AGE_MS = 75 * 60 * 1000;
+const WHATSAPP_WARNING_SHARE = 0.8;
+
+const NOT_READ = { value: "Not read", level: "warning" };
+
+const words = (code) => code.replaceAll("_", " ");
+const warnIf = (problem) => (problem ? "warning" : "ok");
 
 function counts(values) {
   return (
     Object.entries(values)
-      .map(([name, count]) => `${count} ${name.replaceAll("_", " ")}`)
+      .map(([name, count]) => `${count} ${words(name)}`)
       .join(", ") || "none"
   );
+}
+
+function healthRows(health, generatedAt) {
+  // Null only before the first hourly check.
+  if (!health) return [{ label: "Hourly check", value: "Not run yet" }];
+
+  const stopped = new Date(generatedAt) - new Date(health.checkedAt) > HEALTH_MAX_AGE_MS;
+  const failing = health.failing.map(({ part, error }) => ({
+    label: BUFALA_PARTS[part] ?? part,
+    value: "Failing",
+    detail: error,
+    level: "error",
+  }));
+  return [
+    {
+      label: "Hourly check",
+      value: stopped ? "Down" : "Running",
+      detail: `last ran ${ago(health.checkedAt)}`,
+      level: okLevel(!stopped),
+    },
+    ...(failing.length > 0 ? failing : [{ label: "Services", value: "All answered", level: "ok" }]),
+  ];
 }
 
 function channelRows(channels, period) {
@@ -104,34 +140,69 @@ function channelRows(channels, period) {
   }));
 }
 
+function whatsappRows(whatsapp) {
+  if (!whatsapp) return [{ label: "WhatsApp", ...NOT_READ }];
+
+  const { messagesToday, dayLimit, repliesThisMonth, freeRepliesPerMonth, failedReplies24h } = whatsapp;
+  const failedReplies = Object.entries(failedReplies24h).map(([code, count]) => `${words(code)}: ${count}`);
+  return [
+    {
+      label: "Messages today",
+      value: `${messagesToday} of ${dayLimit}`,
+      level: warnIf(messagesToday > dayLimit * WHATSAPP_WARNING_SHARE),
+    },
+    {
+      label: "Replies this month",
+      value: `${repliesThisMonth} of ${freeRepliesPerMonth} free`,
+      level: warnIf(repliesThisMonth > freeRepliesPerMonth * WHATSAPP_WARNING_SHARE),
+    },
+    {
+      label: "Failed replies, 24 h",
+      value: failedReplies.join(", ") || "none",
+      level: warnIf(failedReplies.length > 0),
+    },
+  ];
+}
+
+function workerProblemName(kind) {
+  if (!kind.startsWith("health:")) return BUFALA_WORKER_PROBLEMS[kind] ?? kind;
+  const part = kind.slice("health:".length);
+  return `Hourly check: ${BUFALA_PARTS[part] ?? part} failing`;
+}
+
+function workerRows(problems) {
+  if (!problems) return [{ label: "Problems", ...NOT_READ }];
+  if (problems.length === 0) return [{ label: "Problems", value: "None", level: "ok" }];
+  return problems.map(({ day, kind, detail, times, lastAt }) => ({
+    label: workerProblemName(kind),
+    value: times === 1 ? "Once" : `${times} times`,
+    detail: [detail, `on ${day}`, `last ${ago(lastAt)}`].filter(Boolean).join(", "),
+    level: "warning",
+  }));
+}
+
 export function bufalaSections(data) {
-  const { health, checks, whatsapp } = data;
-  const failedReplies = Object.keys(whatsapp.failedReplies24h).length;
+  const { errors, checks } = data;
 
   return [
     {
       title: "Health",
       rows: [
-        { ...problemRow("Failing sources", health.failing), value: health.failing.length || `None, checked ${ago(health.checkedAt)}` },
-        problemRow("Worker problems", data.workerProblems),
-        problemRow("Errors", data.errors),
-      ],
-    },
-    {
-      title: "Checks made by users",
-      rows: [...channelRows(checks.today, "Today"), ...channelRows(checks.month, "This month")],
-    },
-    {
-      title: "WhatsApp",
-      rows: [
-        { label: "Messages today", value: `${whatsapp.messagesToday} of ${whatsapp.dayLimit}` },
-        { label: "Replies this month", value: `${whatsapp.repliesThisMonth} of ${whatsapp.freeRepliesPerMonth} free` },
+        ...healthRows(data.health, data.generatedAt),
         {
-          label: "Failed replies, 24 h",
-          value: counts(whatsapp.failedReplies24h),
-          level: okLevel(failedReplies === 0),
+          label: "Status parts not read",
+          value: errors.map(words).join(", ") || "None",
+          level: warnIf(errors.length > 0),
         },
       ],
+    },
+    { title: "Email worker, last 7 days", rows: workerRows(data.workerProblems) },
+    { title: "WhatsApp", rows: whatsappRows(data.whatsapp) },
+    {
+      title: "Checks made by users",
+      rows: checks
+        ? [...channelRows(checks.today, "Today"), ...channelRows(checks.month, "This month")]
+        : [{ label: "Checks", ...NOT_READ }],
     },
     {
       title: "Deadlines",
@@ -145,6 +216,6 @@ export function bufalaSections(data) {
         };
       }),
     },
-    { title: "Deploy", rows: [{ label: "Version", value: data.version }] },
+    { title: "Deploy", rows: [{ label: "Version", value: data.version ?? "Unknown" }] },
   ];
 }

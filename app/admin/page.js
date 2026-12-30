@@ -32,8 +32,9 @@ function Section({ title, rows }) {
     <section className={styles.section}>
       <h3 className={styles.sectionTitle}>{title}</h3>
       <dl className={styles.rows}>
-        {rows.map(({ label, value, detail, level }) => (
-          <div key={label} className={styles.row}>
+        {rows.map(({ label, value, detail, level }, index) => (
+          // The same problem can appear on several days, so labels can repeat.
+          <div key={`${label} ${index}`} className={styles.row}>
             <dt>{label}</dt>
             <dd>
               <span className={levelClass(level)}>{value}</span>
