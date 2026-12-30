@@ -12,6 +12,14 @@ The browser's login popup asked for a username that was never used. A sign-in pa
 
 The admin's own check only ran when someone opened the page, so it could disagree with the alerts. Better Stack now decides whether an app is up and gives its uptime for the last 30 days. Each app's `/api/status` adds what an outside check cannot see, such as jobs, server use, errors, deadlines and the deployed version. If one source fails, the page says so and still shows the rest. Tucanico TV's account names and emails are left out, only totals are shown.
 
+## 2026-12-29 17:29 — chore(deps): Next.js security update
+
+Next.js 16.4.2 and `semver` had known moderate vulnerabilities, and Next.js stopped builds to warn about it. `npm audit fix` moved Next.js to 16.5.3, inside the range `package.json` already allowed.
+
+## 2026-12-29 17:22 — feat(admin): Tucanico TV and Bufala on the status page
+
+The first version listed two placeholder apps. The page now tracks the two that matter for now, Tucanico TV and Bufala.
+
 ## 2026-12-29 17:14 — feat(admin): app status page on the admin subdomain
 
 Gives one place to see whether the project apps are up. Requests to `admin.tucanico.dev` are routed to a password-protected page that checks each app live on every load. The page answers 404 on the public domain, and the admin stays closed while `ADMIN_PASSWORD` is not set.

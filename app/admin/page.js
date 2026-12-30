@@ -3,17 +3,18 @@ import { apps } from "./apps";
 import { ago } from "./format";
 import { getAppStatus } from "./status";
 import styles from "./admin.module.css";
+import ui from "./ui.module.css";
 
 export const metadata = {
   title: "Tucanico admin",
 };
 
-const LEVEL_CLASSES = { ok: styles.ok, up: styles.ok, error: styles.error, down: styles.error };
+const LEVEL_CLASSES = { ok: ui.ok, up: ui.ok, error: ui.error, down: ui.error };
 
-const levelClass = (level) => (level ? (LEVEL_CLASSES[level] ?? styles.warning) : undefined);
+const levelClass = (level) => (level ? (LEVEL_CLASSES[level] ?? ui.warning) : undefined);
 
 function Monitor({ monitor: { value, error } }) {
-  if (error) return <p className={styles.warning}>Better Stack unavailable: {error}</p>;
+  if (error) return <p className={ui.warning}>Better Stack unavailable: {error}</p>;
   return (
     <p className={styles.detail}>
       {value.availability}% uptime and {value.incidents} incidents in the last 30 days. Checked{" "}
@@ -59,7 +60,7 @@ function App({ name, url, monitor, sections }) {
       </header>
       <Monitor monitor={monitor} />
       {sections.error ? (
-        <p className={styles.warning}>App details unavailable: {sections.error}</p>
+        <p className={ui.warning}>App details unavailable: {sections.error}</p>
       ) : (
         <div className={styles.sections}>
           {sections.value.map((section) => (
@@ -81,7 +82,7 @@ export default async function AdminPage() {
       <div className={styles.topBar}>
         <h1 className={styles.title}>App status</h1>
         <form action="/signout" method="post">
-          <button type="submit" className={styles.signOut}>
+          <button type="submit" className={ui.secondaryButton}>
             Sign out
           </button>
         </form>

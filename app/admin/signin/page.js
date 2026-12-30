@@ -1,4 +1,5 @@
 import { LOCK_MINUTES } from "./attempts";
+import ui from "../ui.module.css";
 import styles from "./signin.module.css";
 
 export const metadata = {
@@ -23,6 +24,7 @@ export default async function SignInPage({ searchParams }) {
           id="password"
           name="password"
           type="password"
+          className={ui.input}
           autoComplete="current-password"
           required
           autoFocus
@@ -30,11 +32,11 @@ export default async function SignInPage({ searchParams }) {
           aria-describedby={error ? "error" : undefined}
         />
         {error && (
-          <p id="error" role="alert" className={styles.error}>
+          <p id="error" role="alert" className={`${ui.error} ${styles.message}`}>
             {error}
           </p>
         )}
-        <button type="submit">Sign in</button>
+        <button type="submit" className={ui.primaryButton}>Sign in</button>
       </form>
     </main>
   );
