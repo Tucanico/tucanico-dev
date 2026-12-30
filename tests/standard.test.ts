@@ -103,6 +103,10 @@ test.each<[string, (data: Example) => void]>([
   ["hourly-check has no text or number as value", (data) => (data.sections[0].items[0].value = { a: 1 })],
   ["hourly-check has an invalid time", (data) => (data.sections[0].items[0].at = "yesterday")],
   ["disk has no number as limit", (data) => (data.usage[0].limit = "37 GB")],
+  ["disk has a detail that is not text", (data) => (data.usage[0].detail = { a: 1 })],
+  ["deploy has a version that is not text", (data) => (data.deploy.version = { a: 1 })],
+  ["deploy has a detail that is not text", (data) => (data.deploy.detail = { a: 1 })],
+  ["deploy has an invalid time", (data) => (data.deploy.startedAt = "soon")],
   ["a deadline has no date or what", (data) => delete data.deadlines[0].what],
 ])("a wrong answer is explained: %s", (message, damage) => {
   const data = example();

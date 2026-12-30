@@ -14,6 +14,7 @@ export class FormatError extends Error {}
 
 const isText = (value: unknown): value is Text => typeof value === "string" || typeof value === "number";
 const isTime = (value: unknown): value is string => typeof value === "string" && !Number.isNaN(Date.parse(value));
+const isMissing = (value: unknown): value is null | undefined => value === null || value === undefined;
 const isNumber = (value: unknown): value is number => Number.isFinite(value);
 const isDeadline = (item: Unchecked): item is Deadline => isTime(item?.date) && isText(item.what);
 
@@ -54,11 +55,11 @@ function toMeter(usage: Unchecked, index: number): Meter {
   check(isNumber(usage.limit), `${name} has no number as limit`);
 
   const { label, used, limit, unit, detail } = usage;
+  check(isMissing(detail) || isText(detail), `${name} has a detail that is not text`);
   const isBytes = unit === "bytes";
   const meter = {
     label,
-    // Not checked, like the fields of `deploy` below.
-    detail: detail as Text | undefined,
+    detail: detail ?? undefined,
     total: isBytes ? bytes(limit) : [limit, unit].filter(isText).join(" "),
   };
   if (used === null) return { ...meter, value: "Not read", total: undefined, share: 0, level: "unknown" };
@@ -75,8 +76,12 @@ function toMeter(usage: Unchecked, index: number): Meter {
 export function readStandard(data: Unchecked): Details {
   check(data?.schema !== undefined, "schema is missing");
   check(data.schema === SCHEMA, `schema ${data.schema} is not supported`);
-  check(data.deploy && typeof data.deploy === "object", "deploy is missing");
-  const deploy = data.deploy as { version?: Text | null; startedAt?: string | null; detail?: Text | null };
+  const deploy = data.deploy as Unchecked;
+  check(deploy && typeof deploy === "object", "deploy is missing");
+  const { version, startedAt, detail } = deploy;
+  check(isMissing(version) || isText(version), "deploy has a version that is not text");
+  check(!startedAt || isTime(startedAt), "deploy has an invalid time");
+  check(!detail || isText(detail), "deploy has a detail that is not text");
   const deadlines = list(data, "deadlines");
   check(
     deadlines.every(isDeadline),
@@ -98,8 +103,8 @@ export function readStandard(data: Unchecked): Details {
         rows: [
           {
             label: "Version",
-            value: deploy.version ?? "Unknown",
-            detail: join(deploy.startedAt && `started ${ago(deploy.startedAt)}`, deploy.detail),
+            value: version ?? "Unknown",
+            detail: join(isTime(startedAt) && `started ${ago(startedAt)}`, detail),
           },
         ],
       },
