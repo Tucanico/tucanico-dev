@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-30 10:06 — ci: checks on every push and pull request
+
+Lint and tests only helped when someone remembered to run them. GitHub Actions now runs lint, tests and the build on every push to `main` and on every pull request. It uses no secrets, because the tests never call a real service. It does not hold back Vercel, which deploys on its own.
+
 ## 2026-12-30 10:03 — test(admin): lint and automated tests
 
 The only check was the build, so a mistake in the sign-in could go live unnoticed. ESLint now runs with Next.js's rules, and Vitest covers the session, the attempt limit, the routing between the public site and the admin, the failures of each status source and what the page shows of each app. No test calls a real service. ESLint stays on version 9 because the plugins Next.js uses do not accept version 10 yet.
