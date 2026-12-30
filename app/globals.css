@@ -1,10 +1,43 @@
+/* The look of the Tucanico TV app: black, dark rounded boxes, white and glass buttons.
+   Its blue and orange are the logo's teal here. */
+:root {
+  --background: #000;
+  --surface: #141414;
+  --raised: #202020;
+  --input: #2c2c2c;
+  --line: rgb(255 255 255 / 10%);
+  --border: #757575;
+  --text: rgb(255 255 255 / 87%);
+  --title: #fff;
+  --muted: rgb(255 255 255 / 60%);
+  --accent: #00c8b4;
+  --ok: #5fd08a;
+  --warning: #f2c14e;
+  --error: #ff6b6b;
+  --pad: clamp(1rem, 3.3vw, 3.3rem);
+  background: var(--background);
+  color: var(--text);
+  color-scheme: dark;
+  font-family: "Noto Sans", system-ui, sans-serif;
+  font-size: 17px;
+  line-height: 1.4;
+}
+
 html,
 body {
   margin: 0;
   height: 100%;
-  background: #0a0a0a;
-  color: #e5e5e5;
-  font-family: system-ui, sans-serif;
+}
+
+h1,
+h2,
+h3 {
+  color: var(--title);
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
 }
 
 main {
@@ -12,7 +45,4 @@ main {
   display: flex;
   align-items: center;
   justify-content: center;
-  text-align: center;
-  font-size: 1.5rem;
-  font-weight: 500;
 }

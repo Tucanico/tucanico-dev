@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-30 12:09 — feat(brand): TUC logo and the Tucanico TV look
+
+The sites had no logo or icon, and did not look related to Tucanico TV. Both now use its small globe with only "TUC" on it, in teal so that the two are not confused, as the browser and home screen icon and on the pages. Both also take that app's look: black, dark rounded boxes, white and glass buttons, a bar at the top. The proxy lets the two icon files through without a session, because the sign-in page shows them. The logo is in `brand/` in six colours; the teal one is copied to `app/icon.svg`.
+
 ## 2026-12-30 11:51 — feat(admin): examples in the empty fields of the content editor
 
 An empty field gave no hint of the format expected. It now shows an example: the first value that field already has in the content, so other sites get theirs without any setup.

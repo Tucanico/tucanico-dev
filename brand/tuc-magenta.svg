@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>TUC</title>
+  <circle cx="256" cy="256" r="256" fill="#101010"/>
+  <circle cx="256" cy="256" r="235" fill="#ff2bd6"/>
+  <g fill="#101010">
+    <path d="M139 129 Q265 93 437 146 A212 212 0 0 1 170 448 C110 345 94 240 139 129 Z"/>
+    <path d="M78 145 L119 133 C104 180 97 235 100 291 C68 272 48 225 54 190 C58 170 66 155 78 145 Z"/>
+    <path d="M144 78 L120 114 L93 123 Z"/>
+  </g>
+  <path d="M121 90 L139 98" stroke="#ff2bd6" stroke-width="4"/>
+  <path d="M148 180 H236 V213 H210 V356 H174 V213 H148 Z" fill="#ff2bd6"/>
+  <g fill="none" stroke="#ff2bd6" stroke-width="34">
+    <path d="M267 180 V313 A26 26 0 0 0 319 313 V180"/>
+    <path d="M412.5 207.7 A25 25 0 0 0 367 222 V313 A25 25 0 0 0 412.5 327.3"/>
+  </g>
+</svg>

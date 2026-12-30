@@ -1,4 +1,5 @@
 import { LOCK_MINUTES } from "./attempts";
+import Logo from "../../logo";
 import ui from "../ui.module.css";
 import styles from "./signin.module.css";
 
@@ -18,6 +19,7 @@ export default async function SignInPage({ searchParams }) {
   return (
     <main>
       <form action="/signin/submit" method="post" className={`${ui.panel} ${styles.form}`}>
+        <Logo className={styles.logo} />
         <h1 className={styles.title}>Tucanico admin</h1>
         <label htmlFor="password">Password</label>
         <input

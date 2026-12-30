@@ -1,7 +1,8 @@
+import { unstable_doesMiddlewareMatch as doesProxyMatch } from "next/experimental/testing/server";
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { createSession, SESSION_COOKIE } from "../app/admin/session";
-import { proxy } from "../proxy";
+import { config, proxy } from "../proxy";
 
 beforeEach(() => vi.stubEnv("ADMIN_PASSWORD", "test-password"));
 afterEach(() => vi.unstubAllEnvs());
@@ -45,4 +46,10 @@ test("the sign-in is reachable without a session", () => {
 test("a valid session opens the admin", () => {
   expect(rewrittenPath(visit("admin.example.com", "/", createSession()))).toBe("/admin");
   expect(rewrittenPath(visit("ADMIN.example.com", "/signout", createSession()))).toBe("/admin/signout");
+});
+
+test("only the icons and the build's files skip the check", () => {
+  const isChecked = (path) => doesProxyMatch({ config, nextConfig: {}, url: `https://admin.example.com${path}` });
+  for (const path of ["/icon.svg", "/apple-icon.png", "/_next/static/a.css"]) expect(isChecked(path)).toBe(false);
+  for (const path of ["/", "/content/portfolio", "/icon.svg/content", "/content/icon.svg"]) expect(isChecked(path)).toBe(true);
 });

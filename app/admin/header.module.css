@@ -1,0 +1,51 @@
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  height: 3.75rem;
+  padding: 0 max(var(--pad), (100% - 76rem) / 2);
+  background: rgb(0 0 0 / 90%);
+  backdrop-filter: blur(14px);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--title);
+  font-size: 1.25rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.mark {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+
+@media (max-width: 480px) {
+  .brand {
+    font-size: 1.1rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .header {
+    gap: 0.5rem;
+  }
+
+  .brand {
+    gap: 0.4rem;
+    font-size: 0.95rem;
+  }
+
+  .mark {
+    width: 2rem;
+    height: 2rem;
+  }
+}

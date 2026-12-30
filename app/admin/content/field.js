@@ -251,7 +251,7 @@ function List({ schema, path, value = [], onChange }) {
       </ol>
       <button
         type="button"
-        className={ui.outlineButton}
+        className={ui.secondaryButton}
         onClick={() => {
           const entry = newEntry(schema.items);
           setAddedKey(entry.key);

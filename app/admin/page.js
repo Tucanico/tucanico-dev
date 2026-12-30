@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 import { apps } from "./apps";
 import { ago } from "./format";
+import Header from "./header";
 import { isError } from "./levels";
 import { getAppStatus } from "./status";
 import { appBadge, capitalize, problemsOf, sectionBadge } from "./summary";
@@ -45,14 +46,15 @@ function Problems({ rows }) {
 }
 
 function Meter({ label, value, total, detail, share, level }) {
+  const problemClass = level === "ok" ? undefined : levelClass(level);
   return (
     <div>
       <dt className={ui.muted}>{label}</dt>
       <dd>
-        <strong className={level === "ok" ? undefined : levelClass(level)}>{value}</strong>{" "}
+        <strong className={problemClass}>{value}</strong>{" "}
         {total && <span className={ui.muted}>of {total}</span>}
         <div className={styles.bar} aria-hidden="true">
-          <div className={levelClass(level ?? "ok")} style={{ width: `${Math.min(share, 1) * 100}%` }} />
+          <div className={problemClass} style={{ width: `${Math.min(share, 1) * 100}%` }} />
         </div>
         {detail && <p className={`${styles.note} ${ui.muted}`}>{detail}</p>}
       </dd>
@@ -135,20 +137,22 @@ export default async function AdminPage() {
   const results = await Promise.all(apps.map(getAppStatus));
 
   return (
-    <main className={styles.page}>
-      <div className={styles.topBar}>
-        <h1>Tucanico admin</h1>
+    <>
+      <Header>
         <form action="/signout" method="post">
           <button type="submit" className={ui.secondaryButton}>
             Sign out
           </button>
         </form>
-      </div>
-      <div className={styles.tiles}>
-        {results.map((result) => (
-          <App key={result.name} {...result} />
-        ))}
-      </div>
-    </main>
+      </Header>
+      <main className={ui.page}>
+        <h1 className={ui.pageTitle}>Apps</h1>
+        <div className={styles.tiles}>
+          {results.map((result) => (
+            <App key={result.name} {...result} />
+          ))}
+        </div>
+      </main>
+    </>
   );
 }

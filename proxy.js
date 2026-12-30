@@ -26,5 +26,6 @@ export function proxy(request) {
 }
 
 export const config = {
-  matcher: "/((?!_next/static|_next/image|favicon.ico).*)",
+  // The sign-in page shows the icons too, so they need no session.
+  matcher: "/((?!_next/static|_next/image|favicon.ico|icon.svg$|apple-icon.png$).*)",
 };

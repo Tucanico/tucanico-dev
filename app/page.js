@@ -1,6 +1,10 @@
+import Logo from "./logo";
+import styles from "./home.module.css";
+
 export default function Home() {
   return (
-    <main>
+    <main className={styles.home}>
+      <Logo alt="Tucanico" className={styles.logo} />
       <p>
         Nothing here yet,
         <br />
