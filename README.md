@@ -16,7 +16,7 @@ Set these in `.env.local` for local use, and in the Vercel project for productio
 
 | Variable | Use |
 | --- | --- |
-| `ADMIN_PASSWORD` | Login password. Any username works. Without it, every login is rejected. |
+| `ADMIN_PASSWORD` | Sign-in password. Without it, every sign-in is rejected. Changing it signs everyone out. |
 | `BETTERSTACK_API_TOKEN` | Reads the monitors |
 | `BETTERSTACK_TUCANICO_MONITOR_ID` | Tucanico TV monitor |
 | `BETTERSTACK_BUFALA_MONITOR_ID` | Bufala monitor |

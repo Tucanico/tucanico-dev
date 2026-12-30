@@ -1,23 +1,7 @@
-import { createHash, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
+import { isSession, SESSION_COOKIE } from "./app/admin/session";
 
-const digest = (value) => createHash("sha256").update(value).digest();
-
-function isAuthorized(request) {
-  const password = process.env.ADMIN_PASSWORD;
-  // Without a configured password the admin stays closed, never open.
-  if (!password) return false;
-
-  const [scheme, encoded] = (request.headers.get("authorization") ?? "").split(" ");
-  if (scheme?.toLowerCase() !== "basic" || !encoded) return false;
-
-  const credentials = Buffer.from(encoded, "base64").toString();
-  const separator = credentials.indexOf(":");
-  if (separator === -1) return false;
-
-  // Hashing gives both sides the same length, which timingSafeEqual requires.
-  return timingSafeEqual(digest(credentials.slice(separator + 1)), digest(password));
-}
+const SIGN_IN_PATHS = ["/signin", "/signin/submit"];
 
 export function proxy(request) {
   const { pathname } = request.nextUrl;
@@ -30,14 +14,13 @@ export function proxy(request) {
       : NextResponse.next();
   }
 
-  if (!isAuthorized(request)) {
-    return new NextResponse("Unauthorized", {
-      status: 401,
-      headers: { "WWW-Authenticate": 'Basic realm="Tucanico admin", charset="UTF-8"' },
-    });
+  const url = request.nextUrl.clone();
+  if (!SIGN_IN_PATHS.includes(pathname) && !isSession(request.cookies.get(SESSION_COOKIE)?.value)) {
+    url.pathname = "/signin";
+    url.search = "";
+    return NextResponse.redirect(url, 303);
   }
 
-  const url = request.nextUrl.clone();
   url.pathname = pathname === "/" ? "/admin" : `/admin${pathname}`;
   return NextResponse.rewrite(url);
 }

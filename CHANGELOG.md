@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-30 09:47 — feat(admin): password-only sign-in page
+
+The browser's login popup asked for a username that was never used. A sign-in page now asks only for the password and keeps the session for 30 days in a signed cookie. The signature depends on `ADMIN_PASSWORD`, so changing the password ends every open session.
+
 ## 2026-12-30 00:43 — feat(admin): Better Stack uptime and app details
 
 The admin's own check only ran when someone opened the page, so it could disagree with the alerts. Better Stack now decides whether an app is up and gives its uptime for the last 30 days. Each app's `/api/status` adds what an outside check cannot see, such as jobs, server use, errors, deadlines and the deployed version. If one source fails, the page says so and still shows the rest. Tucanico TV's account names and emails are left out, only totals are shown.
