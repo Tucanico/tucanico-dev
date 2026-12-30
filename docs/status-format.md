@@ -2,7 +2,7 @@
 
 What every app answers at `/api/status`, so that the admin can show any app without code written for it.
 
-Status: proposed. Neither the admin nor the apps use it yet.
+Status: in use. The admin reads it from any answer with a `schema` field, and still reads the old formats of Tucanico TV and Bufala until both have moved. If something in an answer does not fit, the page says what.
 
 ## Rules
 

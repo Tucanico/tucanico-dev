@@ -101,3 +101,19 @@ test("a missing variable is named", async () => {
   expect(details.error).toBe("EXAMPLE_STATUS_TOKEN is not set");
   expect(fetch).not.toHaveBeenCalled();
 });
+
+test("an answer in the common format is read without the app's own code", async () => {
+  answers.app = () =>
+    Response.json({ schema: 1, deploy: { version: "1" }, usage: [], sections: [], deadlines: [] });
+  const { details } = await getAppStatus({ ...app, meters: undefined, sections: undefined });
+  expect(details.value.sections).toEqual([{ title: "Deploy", rows: [{ label: "Version", value: "1" }] }]);
+});
+
+test("the page is told what is wrong with a common format answer", async () => {
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  answers.app = () => Response.json({ schema: 2 });
+  expect((await getAppStatus(app)).details.error).toBe("Unexpected format, schema 2 is not supported");
+  answers.app = () => Response.json({ title: "old" });
+  const { details } = await getAppStatus({ ...app, meters: undefined, sections: undefined });
+  expect(details.error).toBe("Unexpected format, schema is missing");
+});

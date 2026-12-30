@@ -44,16 +44,17 @@ function Problems({ rows }) {
   );
 }
 
-function Meter({ label, value, total, share, level }) {
+function Meter({ label, value, total, detail, share, level }) {
   return (
     <div>
       <dt className={ui.muted}>{label}</dt>
       <dd>
         <strong className={level === "ok" ? undefined : levelClass(level)}>{value}</strong>{" "}
-        <span className={ui.muted}>of {total}</span>
+        {total && <span className={ui.muted}>of {total}</span>}
         <div className={styles.bar} aria-hidden="true">
           <div className={levelClass(level ?? "ok")} style={{ width: `${Math.min(share, 1) * 100}%` }} />
         </div>
+        {detail && <p className={`${styles.note} ${ui.muted}`}>{detail}</p>}
       </dd>
     </div>
   );

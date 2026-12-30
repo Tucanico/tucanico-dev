@@ -1,3 +1,5 @@
+import { FormatError, isStandard, readStandard } from "./standard";
+
 const BETTERSTACK_API = "https://incidents.betterstack.com/api/v6/monitors";
 const TIMEOUT_MS = 8000;
 
@@ -40,11 +42,13 @@ async function getMonitor(app) {
 async function getDetails(app) {
   const data = await getJson(app.statusUrl, app.statusTokenEnv);
   try {
+    if (isStandard(data)) return readStandard(data);
+    if (!app.sections) throw new FormatError("schema is missing");
     return { meters: app.meters(data), sections: app.sections(data) };
   } catch (error) {
     // The app changed its answer: this must not take the whole page down.
     console.error(`Unexpected status format from ${app.name}`, error);
-    throw new Error("Unexpected format");
+    throw new Error(error instanceof FormatError ? `Unexpected format, ${error.message}` : "Unexpected format");
   }
 }
 

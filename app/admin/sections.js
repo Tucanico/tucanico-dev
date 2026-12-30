@@ -1,12 +1,12 @@
+import { deadlineRow } from "./deadlines";
 import { ago, bytes } from "./format";
 import { isProblem, warnIf, whatsappLevels } from "./levels";
 
+// For the apps that do not send the common format yet (see standard.js).
 // Each function turns an app's /api/status answer into
 // [{ title, rows: [{ label, value, detail?, level?, problem? }] }].
 // `level` is "ok" or a problem level; rows without one are plain information.
 // `problem` names the row in the list of problems, when its label says too little there.
-
-const DEADLINE_WARNING_DAYS = 30;
 
 const okLevel = (ok) => (ok ? "ok" : "error");
 
@@ -213,16 +213,7 @@ export function bufalaSections(data) {
     },
     {
       title: "Deadlines",
-      rows: data.deadlines.map(({ date, what }) => {
-        const days = Math.ceil((new Date(date).getTime() - Date.now()) / 86400000);
-        return {
-          label: date,
-          problem: what,
-          value: days < 0 ? "Overdue" : `${days} days left`,
-          detail: what,
-          level: days < 0 ? "error" : days <= DEADLINE_WARNING_DAYS ? "warning" : undefined,
-        };
-      }),
+      rows: data.deadlines.map(deadlineRow),
     },
     { title: "Deploy", rows: [{ label: "Version", value: data.version ?? "Unknown" }] },
   ];
