@@ -33,5 +33,15 @@ export const apps = [
     statusUrl: "https://jacopolombardo.com/api/status",
     statusTokenEnv: "PORTFOLIO_STATUS_TOKEN",
     monitorIdEnv: "BETTERSTACK_PORTFOLIO_MONITOR_ID",
+    // Makes its content editable at /content/<slug>. The form comes from `schema`.
+    content: {
+      slug: "portfolio",
+      repo: "Tucanico/portfolio",
+      branch: "main",
+      file: "public/projects.json",
+      schema: "content.schema.json",
+      publicDir: "public",
+      tokenEnv: "PORTFOLIO_GITHUB_TOKEN",
+    },
   },
 ];

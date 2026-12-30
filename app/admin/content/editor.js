@@ -1,0 +1,275 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { countErrors, childPath, errorsByPath, fromForm, markSaved, removeReferences, toForm, usersOf } from "./form";
+import { FormContext, Field } from "./field";
+import { idKeyOf } from "./schema";
+import styles from "./content.module.css";
+import ui from "../ui.module.css";
+
+const POLL_MS = 5000;
+const SLOW_MS = 5 * 60 * 1000;
+
+const SIGNED_OUT = "You were signed out, so nothing was saved. Your text is still here: sign in in another tab, then save again.";
+
+const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
+
+async function send(slug, body) {
+  let response;
+  try {
+    response = await fetch(`/content/${slug}/save`, {
+      method: "POST",
+      // Without a session the proxy answers with a redirect to the sign-in page.
+      redirect: "manual",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+  } catch {
+    return { status: 0, error: "The admin did not answer. Check the repository before saving again" };
+  }
+  if (response.type === "opaqueredirect") return { status: 401 };
+  const answer = await response.json().catch(() => ({ error: `The admin answered HTTP ${response.status}` }));
+  return { status: response.status, ...answer };
+}
+
+function usePublishing(slug) {
+  const [publishing, setPublishing] = useState(null);
+  const { commit, state } = publishing ?? {};
+
+  useEffect(() => {
+    if (state !== "waiting") return undefined;
+    const startedAt = Date.now();
+    let timer;
+    let stopped = false;
+    const finish = (next) => setPublishing((current) => ({ ...current, state: next }));
+
+    async function check() {
+      const response = await fetch(`/content/${slug}/published?commit=${commit}`, { redirect: "manual" }).catch(() => null);
+      const { live } = response?.ok ? await response.json().catch(() => ({})) : {};
+      if (stopped) return;
+      if (live) finish("live");
+      else if (Date.now() - startedAt > SLOW_MS) finish("slow");
+      else timer = setTimeout(check, POLL_MS);
+    }
+
+    timer = setTimeout(check, POLL_MS);
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+    };
+  }, [slug, commit, state]);
+
+  return [publishing, setPublishing];
+}
+
+function Publishing({ publishing: { state, url }, onRetry }) {
+  const link = (
+    <a href={url} target="_blank" rel="noreferrer">
+      See the commit
+    </a>
+  );
+  if (state === "live") return <p className={ui.ok}>Live. {link}</p>;
+  if (state === "waiting") return <p>Publishing. {link}</p>;
+  return (
+    <p className={ui.warning}>
+      Not live after 5 minutes: the build may have failed, and the previous version stays online. {link}{" "}
+      <button type="button" className={styles.linkButton} onClick={onRetry}>
+        Check again
+      </button>
+    </p>
+  );
+}
+
+function RemoveDialog({ name, users, onConfirm, onClose }) {
+  const ref = useRef(null);
+  useEffect(() => ref.current.showModal(), []);
+
+  return (
+    <dialog
+      ref={ref}
+      className={styles.dialog}
+      aria-labelledby="remove-title"
+      onClose={onClose}
+      onClick={(event) => event.target === ref.current && ref.current.close()}
+    >
+      <div className={styles.dialogBody}>
+        <h2 id="remove-title">Delete {name}?</h2>
+        {users.length > 0 && (
+          <>
+            <p>It will also be removed from the {plural(users.length, "entry").replace("entrys", "entries")} using it:</p>
+            <ul>
+              {users.map((user) => (
+                <li key={user}>{user}</li>
+              ))}
+            </ul>
+          </>
+        )}
+        <p className={ui.muted}>Nothing changes on the site until you save.</p>
+        <div className={styles.dialogButtons}>
+          <button type="button" className={ui.secondaryButton} onClick={() => ref.current.close()}>
+            Cancel
+          </button>
+          <button
+            type="button"
+            className={ui.dangerButton}
+            onClick={() => {
+              onConfirm();
+              ref.current.close();
+            }}
+          >
+            Delete
+          </button>
+        </div>
+      </div>
+    </dialog>
+  );
+}
+
+export default function Editor({ slug, schema, data, sha: loadedSha }) {
+  const [form, setForm] = useState(() => toForm(data));
+  const [sha, setSha] = useState(loadedSha);
+  const [savedText, setSavedText] = useState(() => JSON.stringify(data));
+  const [errors, setErrors] = useState({});
+  const [problem, setProblem] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const [removal, setRemoval] = useState(null);
+  const [publishing, setPublishing] = usePublishing(slug);
+  const sections = Object.entries(schema.properties);
+  const [active, setActive] = useState(sections[0][0]);
+
+  const dirty = JSON.stringify(fromForm(form)) !== savedText;
+  const errorCount = Object.keys(errors).length;
+
+  useEffect(() => {
+    if (!dirty) return undefined;
+    const warn = (event) => event.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
+
+  function show(section) {
+    setActive(section);
+    window.scrollTo(0, 0);
+  }
+
+  function clearErrors(path) {
+    setErrors((current) => {
+      if (!current[path]) return current;
+      const { [path]: _cleared, ...rest } = current;
+      return rest;
+    });
+  }
+
+  // Asks first, then deletes the entry and whatever points to it.
+  function requestRemoval({ path, name, itemSchema, value, onConfirm }) {
+    const list = sections.find(([section]) => childPath("", section) === path)?.[0];
+    const id = list && value[idKeyOf(itemSchema)];
+    const isShared = id && form[list].filter((entry) => entry.value[idKeyOf(itemSchema)] === id).length > 1;
+    const users = id && !isShared ? [...new Set(usersOf(schema, form, list, id))] : [];
+    setRemoval({
+      name,
+      users,
+      onConfirm() {
+        onConfirm();
+        if (users.length > 0) setForm((current) => removeReferences(schema, current, list, id));
+      },
+    });
+  }
+
+  async function save() {
+    setSaving(true);
+    setProblem(null);
+    setErrors({});
+    const content = fromForm(form);
+    const { status, ...answer } = await send(slug, { sha, data: content });
+    setSaving(false);
+
+    if (status === 200) {
+      setSavedText(JSON.stringify(content));
+      setForm(markSaved);
+      if (answer.unchanged) return;
+      setSha(answer.sha);
+      setPublishing({ commit: answer.commit, url: answer.url, state: "waiting" });
+    } else if (status === 422) {
+      const found = errorsByPath(form, answer.errors);
+      setErrors(found);
+      if (countErrors(found, childPath("", active)) === 0) {
+        show(sections.find(([name]) => countErrors(found, childPath("", name)) > 0)?.[0] ?? active);
+      }
+    } else if (status === 409) {
+      setProblem({ conflict: true });
+    } else {
+      setProblem({ message: status === 401 ? SIGNED_OUT : `Not saved. ${answer.error}.` });
+    }
+  }
+
+  const [, activeSchema] = sections.find(([name]) => name === active);
+
+  return (
+    <FormContext value={{ schema, form, errors, clearErrors, requestRemoval }}>
+      <div className={styles.columns}>
+        <nav className={styles.menu} aria-label="Sections">
+          {sections.map(([name, property]) => {
+            const count = countErrors(errors, childPath("", name));
+            return (
+              <button key={name} type="button" aria-current={name === active || undefined} onClick={() => show(name)}>
+                {property.title ?? name}
+                {count > 0 && <span className={ui.error}>{plural(count, "error")}</span>}
+              </button>
+            );
+          })}
+        </nav>
+        <fieldset disabled={saving} className={`${ui.panel} ${styles.section}`}>
+          <Field
+            key={active}
+            isSection
+            schema={activeSchema}
+            name={active}
+            path={childPath("", active)}
+            value={form[active]}
+            onChange={(value) => setForm((current) => ({ ...current, [active]: value }))}
+          />
+        </fieldset>
+      </div>
+
+      <div className={styles.saveBar}>
+        <div role="status">
+          {problem?.conflict && (
+            <p className={ui.warning}>
+              The file changed on GitHub after you opened it, so nothing was saved. Your text is still here.{" "}
+              <a href={`/content/${slug}`} target="_blank" rel="noreferrer">
+                Open the new version in another tab
+              </a>{" "}
+              to copy your changes over, or{" "}
+              <button type="button" className={styles.linkButton} onClick={() => window.location.reload()}>
+                load it here
+              </button>{" "}
+              and lose them.
+            </p>
+          )}
+          {problem?.message && <p className={ui.warning}>{problem.message}</p>}
+          {errorCount > 0 && <p className={ui.error}>Not saved: {plural(errorCount, "field")} to fix.</p>}
+          {/* An error in the file as a whole has no field to stand next to. */}
+          {errors[""]?.map((message) => (
+            <p key={message} className={ui.error}>
+              {message}
+            </p>
+          ))}
+          {publishing && (
+            <Publishing
+              publishing={publishing}
+              onRetry={() => setPublishing((current) => ({ ...current, state: "waiting" }))}
+            />
+          )}
+          {!problem && errorCount === 0 && (dirty || !publishing) && (
+            <p className={ui.muted}>{dirty ? "You have unsaved changes." : "No changes."}</p>
+          )}
+        </div>
+        <button type="button" className={ui.primaryButton} disabled={saving || !dirty} onClick={save}>
+          {saving ? "Saving" : "Save"}
+        </button>
+      </div>
+      {removal && <RemoveDialog {...removal} onClose={() => setRemoval(null)} />}
+    </FormContext>
+  );
+}

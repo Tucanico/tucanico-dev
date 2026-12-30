@@ -28,5 +28,8 @@ Set these in `.env.local` for local use, and in the Vercel project for productio
 | `BUFALA_STATUS_TOKEN` | Reads Bufala's `/api/status` |
 | `ARDA_STATUS_TOKEN` | Reads Arda Archive's `/api/status` |
 | `PORTFOLIO_STATUS_TOKEN` | Reads Portfolio's `/api/status` |
+| `PORTFOLIO_GITHUB_TOKEN` | Edits Portfolio's content. Fine-grained GitHub token, only for `Tucanico/portfolio`, with Contents: read and write |
+
+`/content/portfolio` edits the portfolio's content. Saving commits to its `main` branch, so it goes live, from a local run too. To make another site editable, give its entry in `app/admin/apps.js` a `content` part and add its token.
 
 Locally, open http://admin.localhost:3000 while `npm run dev` is running.

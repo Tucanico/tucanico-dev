@@ -64,6 +64,31 @@ html:has(.root) body {
   cursor: pointer;
 }
 
+.primaryButton:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.dangerButton {
+  composes: control;
+  padding: 0.5rem 1rem;
+  border-radius: 99px;
+  background: var(--error);
+  color: var(--background);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.outlineButton {
+  composes: control;
+  padding: 0.5rem 1rem;
+  border-color: var(--border);
+  border-radius: 99px;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
 .secondaryButton {
   composes: control;
   padding: 0.5rem 1rem;

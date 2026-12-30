@@ -85,7 +85,7 @@ function Section({ title, rows }) {
 }
 
 function App(app) {
-  const { name, url, monitor, details } = app;
+  const { name, url, contentSlug, monitor, details } = app;
   const badge = appBadge(app);
   const problems = problemsOf(app);
   return (
@@ -101,6 +101,11 @@ function App(app) {
         </strong>
       </header>
       <Monitor monitor={monitor} />
+      {contentSlug && (
+        <p className={styles.note}>
+          <a href={`/content/${contentSlug}`}>Edit content</a>
+        </p>
+      )}
       {problems.length > 0 && <Problems rows={problems} />}
       {details.error ? (
         <p className={`${styles.note} ${ui.warning}`}>App details unavailable: {details.error}</p>

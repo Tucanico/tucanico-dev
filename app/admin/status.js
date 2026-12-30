@@ -3,7 +3,7 @@ import { FormatError, isStandard, readStandard } from "./standard";
 const BETTERSTACK_API = "https://incidents.betterstack.com/api/v6/monitors";
 const TIMEOUT_MS = 8000;
 
-async function getJson(url, tokenEnv) {
+export async function getJson(url, tokenEnv) {
   const token = process.env[tokenEnv];
   if (!token) throw new Error(`${tokenEnv} is not set`);
 
@@ -60,5 +60,5 @@ const settle = (promise) =>
 
 export async function getAppStatus(app) {
   const [monitor, details] = await Promise.all([settle(getMonitor(app)), settle(getDetails(app))]);
-  return { name: app.name, url: app.url, monitor, details };
+  return { name: app.name, url: app.url, contentSlug: app.content?.slug, monitor, details };
 }
