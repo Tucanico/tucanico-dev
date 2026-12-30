@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-30 14:30 — feat(admin): quick links on each app
+
+When an app has a problem, its code, hosting and logs are now one click away. Cloudflare documents no link to a single app's logs, so those open the page for all of them.
+
 ## 2026-12-30 14:21 — feat(admin): Very Bad Jokes and Ciao Claudia
 
 Two more apps on the page, in the common status format. Ciao Claudia's stories and photos had stopped working while its home page still opened, so nothing had noticed.

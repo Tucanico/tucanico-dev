@@ -1,3 +1,16 @@
+const github = (repo) => ({ label: "GitHub", url: `https://github.com/Tucanico/${repo}` });
+
+function vercel(project) {
+  const url = `https://vercel.com/jacopo-lombardos-projects/${project}`;
+  return [
+    { label: "Vercel", url },
+    { label: "Logs", url: `${url}/logs` },
+  ];
+}
+
+// Cloudflare fills in the account itself. It has no documented link to a single app.
+const CLOUDFLARE = "https://dash.cloudflare.com/?to=/:account/workers-and-pages";
+
 export const apps = [
   {
     name: "Tucanico TV",
@@ -5,6 +18,11 @@ export const apps = [
     statusUrl: "https://tv.tucanico.dev/api/status",
     statusTokenEnv: "TUCANICO_STATUS_TOKEN",
     monitorIdEnv: "BETTERSTACK_TUCANICO_MONITOR_ID",
+    links: [
+      github("jellyfin"),
+      { label: "Hetzner", url: "https://console.hetzner.com/" },
+      { label: "Logs", url: "https://tv.tucanico.dev/admin/server" },
+    ],
   },
   {
     name: "Bufala",
@@ -12,6 +30,7 @@ export const apps = [
     statusUrl: "https://bufala.app/api/status",
     statusTokenEnv: "BUFALA_STATUS_TOKEN",
     monitorIdEnv: "BETTERSTACK_BUFALA_MONITOR_ID",
+    links: [github("bufala"), ...vercel("bufala"), { label: "Email worker", url: CLOUDFLARE }],
   },
   {
     name: "Arda Archive",
@@ -19,6 +38,11 @@ export const apps = [
     statusUrl: "https://arda-archive.tucanico.workers.dev/api/status",
     statusTokenEnv: "ARDA_STATUS_TOKEN",
     monitorIdEnv: "BETTERSTACK_ARDA_MONITOR_ID",
+    links: [
+      github("arda-archive"),
+      { label: "Cloudflare", url: CLOUDFLARE },
+      { label: "Logs", url: `${CLOUDFLARE}/observability` },
+    ],
   },
   {
     name: "Portfolio",
@@ -26,6 +50,7 @@ export const apps = [
     statusUrl: "https://jacopolombardo.com/api/status",
     statusTokenEnv: "PORTFOLIO_STATUS_TOKEN",
     monitorIdEnv: "BETTERSTACK_PORTFOLIO_MONITOR_ID",
+    links: [github("portfolio"), ...vercel("personal-site")],
     // Makes its content editable at /content/<slug>. The form comes from `schema`.
     content: {
       slug: "portfolio",
@@ -43,6 +68,7 @@ export const apps = [
     statusUrl: "https://very-bad-jokes.vercel.app/api/status",
     statusTokenEnv: "JOKES_STATUS_TOKEN",
     monitorIdEnv: "BETTERSTACK_JOKES_MONITOR_ID",
+    links: [github("bad-jokes"), ...vercel("bad-jokes")],
   },
   {
     name: "Ciao Claudia",
@@ -50,5 +76,6 @@ export const apps = [
     statusUrl: "https://ciao-claudia.vercel.app/api/status",
     statusTokenEnv: "CLAUDIA_STATUS_TOKEN",
     monitorIdEnv: "BETTERSTACK_CLAUDIA_MONITOR_ID",
+    links: [github("ciao-claudia"), ...vercel("ciao-claudia")],
   },
 ];

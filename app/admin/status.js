@@ -67,5 +67,5 @@ const settle = (promise) =>
 
 export async function getAppStatus(app) {
   const [monitor, details] = await Promise.all([settle(getMonitor(app)), settle(getDetails(app))]);
-  return { name: app.name, url: app.url, contentSlug: app.content?.slug, monitor, details };
+  return { name: app.name, url: app.url, links: app.links, contentSlug: app.content?.slug, monitor, details };
 }
