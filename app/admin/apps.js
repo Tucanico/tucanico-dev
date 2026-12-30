@@ -37,4 +37,18 @@ export const apps = [
       tokenEnv: "PORTFOLIO_GITHUB_TOKEN",
     },
   },
+  {
+    name: "Very Bad Jokes",
+    url: "https://very-bad-jokes.vercel.app/",
+    statusUrl: "https://very-bad-jokes.vercel.app/api/status",
+    statusTokenEnv: "JOKES_STATUS_TOKEN",
+    monitorIdEnv: "BETTERSTACK_JOKES_MONITOR_ID",
+  },
+  {
+    name: "Ciao Claudia",
+    url: "https://ciao-claudia.vercel.app/",
+    statusUrl: "https://ciao-claudia.vercel.app/api/status",
+    statusTokenEnv: "CLAUDIA_STATUS_TOKEN",
+    monitorIdEnv: "BETTERSTACK_CLAUDIA_MONITOR_ID",
+  },
 ];

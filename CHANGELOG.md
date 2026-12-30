@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-30 14:21 — feat(admin): Very Bad Jokes and Ciao Claudia
+
+Two more apps on the page, in the common status format. Ciao Claudia's stories and photos had stopped working while its home page still opened, so nothing had noticed.
+
 ## 2026-12-30 12:53 — feat(admin): previous versions in the content editor
 
 A save goes live at once, and going back meant using GitHub. The editor now lists the current version and the ten before it, and can restore any of them. It asks first and names what would be undone. The old version is saved as a new commit, so nothing leaves the history. Restoring shares every check with saving, and only accepts a version from the list: GitHub also serves commits of forks through a repository's own address. A version that breaks today's rules is refused.
