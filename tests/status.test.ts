@@ -87,7 +87,7 @@ test.each<[string, Answer]>([
   answers.app = answer;
   const { monitor: working, details } = await getAppStatus(app);
   expect(details).toEqual({ error: message });
-  expect(working.value?.status).toBe("up");
+  expect(working?.value?.status).toBe("up");
 });
 
 test("a changed answer is explained instead of breaking the page", async () => {
@@ -107,7 +107,7 @@ test("a missing variable is named", async () => {
   vi.stubEnv("EXAMPLE_STATUS_TOKEN", "");
   vi.stubEnv("EXAMPLE_MONITOR_ID", "");
   const { monitor: noId, details } = await getAppStatus(app);
-  expect(noId.error).toBe("EXAMPLE_MONITOR_ID is not set");
+  expect(noId?.error).toBe("EXAMPLE_MONITOR_ID is not set");
   expect(details.error).toBe("EXAMPLE_STATUS_TOKEN is not set");
   expect(fetch).not.toHaveBeenCalled();
 });

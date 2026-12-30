@@ -37,7 +37,9 @@ export type AppStatus = {
   url: string;
   links: Link[];
   contentSlug?: string;
-  monitor: Result<Monitor>;
+  // Says what the tile is about when nothing monitors it.
+  note?: string;
+  monitor?: Result<Monitor>;
   details: Result<Details>;
 };
 

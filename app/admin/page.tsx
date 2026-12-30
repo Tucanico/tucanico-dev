@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import Header from "../header";
 import { apps } from "./apps";
+import { getDemoStatus } from "./demos";
 import { ago } from "./format";
 import { isError } from "./levels";
 import { getAppStatus } from "./status";
@@ -89,7 +90,7 @@ function Section({ title, rows }: SectionData) {
 }
 
 function App(app: AppStatus) {
-  const { name, url, links, contentSlug, monitor, details } = app;
+  const { name, url, links, contentSlug, note, monitor, details } = app;
   const badge = appBadge(app);
   const problems = problemsOf(app);
   return (
@@ -104,7 +105,8 @@ function App(app: AppStatus) {
           <span>{badge.text}</span>
         </strong>
       </header>
-      <Monitor monitor={monitor} />
+      {monitor && <Monitor monitor={monitor} />}
+      {note && <p className={`${styles.note} ${ui.muted}`}>{note}</p>}
       <nav className={styles.links} aria-label={`${name} links`}>
         {contentSlug && <a href={`/content/${contentSlug}`}>Edit content</a>}
         {links.map((link) => (
@@ -139,7 +141,7 @@ function App(app: AppStatus) {
 export default async function AdminPage() {
   // Without this the checks would run once at build time and be served forever.
   await connection();
-  const results = await Promise.all(apps.map(getAppStatus));
+  const results = await Promise.all([...apps.map(getAppStatus), getDemoStatus()]);
 
   return (
     <>

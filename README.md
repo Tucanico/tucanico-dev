@@ -17,7 +17,7 @@ npm run build
 
 ## Admin
 
-`admin.tucanico.dev` shows the status of the apps listed in `app/admin/apps.ts`. Better Stack says whether each app is up. The rest comes from the app's own `/api/status`.
+`admin.tucanico.dev` shows the status of the apps listed in `app/admin/apps.ts`. Better Stack says whether each app is up. The rest comes from the app's own `/api/status`. The "Demo sites" tile opens the live links of the portfolio's projects, so it needs `PORTFOLIO_GITHUB_TOKEN`.
 
 Set these in `.env.local` for local use, and in the Vercel project for production:
 

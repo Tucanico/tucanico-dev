@@ -18,12 +18,13 @@ export function problemsOf({ details }: Pick<AppStatus, "details">) {
 export function appBadge(app: Pick<AppStatus, "monitor" | "details">): Badge {
   const { monitor, details } = app;
   const problems = problemsOf(app);
+  const status = monitor?.value?.status;
 
-  if (monitor.value?.status === "down") return { text: "Down", level: "error" };
+  if (status === "down") return { text: "Down", level: "error" };
   if (problems.length > 0) return { text: countProblems(problems.length), level: worstLevel(problems) };
-  // "All good" needs both sources: silence is not good news.
-  if (!monitor.value || !details.value) return { text: "Incomplete", level: "warning" };
-  if (monitor.value.status !== "up") return { text: capitalize(monitor.value.status), level: "warning" };
+  // "All good" needs every source: silence is not good news.
+  if ((monitor && !status) || !details.value) return { text: "Incomplete", level: "warning" };
+  if (status && status !== "up") return { text: capitalize(status), level: "warning" };
   return { text: "All good", level: "ok" };
 }
 

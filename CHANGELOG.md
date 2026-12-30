@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-30 14:54 — feat(admin): a tile for the demo sites
+
+The portfolio links to sites that nothing watched, so a dead one could go unnoticed. The new tile opens each of them and names those that fail. The list comes from the portfolio's own content, so a new link is checked without any change here. Apps that have a tile are left out, so that each problem appears once. It only shows that a site opens, not that everything in it works.
+
+## 2026-12-30 14:54 — fix(admin): check every field that is shown
+
+An app that sent an object as its version made the whole page fail, for all apps, and a wrong start time showed as "NaN days ago". The fields of `deploy` and the detail of a usage figure are now checked like the rest, so only that app's tile says what is wrong.
+
 ## 2026-12-30 14:50 — refactor: TypeScript
 
 The site started in JavaScript, and the admin followed it. It reads data from six apps, Better Stack and GitHub, where types catch the most mistakes, so all of it is now TypeScript in strict mode, tests included. Nothing changes in how it looks or works. `npm run typecheck` checks the types, and GitHub runs it too. TypeScript stays on version 6, because the lint tools do not accept 7 yet. The types say what an answer should hold; `readStandard` still checks what an app really sends.

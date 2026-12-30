@@ -8,22 +8,24 @@ const TIMEOUT_MS = 8000;
 type MonitorAnswer = { data: { attributes: { status: string; last_checked_at: string | null; web_url: string } } };
 type SlaAnswer = { data: { attributes: { availability: number; number_of_incidents: number } } };
 
+// Fails with a reason that can be shown on the page.
+export async function open(url: string, headers?: HeadersInit): Promise<Response> {
+  let response: Response;
+  try {
+    response = await fetch(url, { cache: "no-store", headers, signal: AbortSignal.timeout(TIMEOUT_MS) });
+  } catch (error) {
+    throw new Error(error instanceof Error && error.name === "TimeoutError" ? "Timed out" : "Could not connect");
+  }
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return response;
+}
+
 // `T` is what the service should answer. Nothing here checks that it does.
 export async function getJson<T>(url: string, tokenEnv: string): Promise<T> {
   const token = process.env[tokenEnv];
   if (!token) throw new Error(`${tokenEnv} is not set`);
 
-  let response: Response;
-  try {
-    response = await fetch(url, {
-      cache: "no-store",
-      headers: { Authorization: `Bearer ${token}` },
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-    });
-  } catch (error) {
-    throw new Error(error instanceof Error && error.name === "TimeoutError" ? "Timed out" : "Could not connect");
-  }
-  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  const response = await open(url, { Authorization: `Bearer ${token}` });
   try {
     return await response.json();
   } catch {
@@ -65,7 +67,7 @@ async function getDetails(app: AppConfig): Promise<Details> {
   }
 }
 
-const settle = <T>(promise: Promise<T>): Promise<Result<T>> =>
+export const settle = <T>(promise: Promise<T>): Promise<Result<T>> =>
   promise.then(
     (value) => ({ value }),
     (error) => ({ error: error.message }),
