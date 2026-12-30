@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-30 15:26 — chore(admin): sign-in limit in Vercel's Firewall
+
+The limit in the code counts on each server instance, so someone could get more tries than it allows. A Firewall rule in the Vercel project now also stops an address after 10 requests to `/signin/submit` in 10 minutes. Checked on the live site: the eleventh request gets a 429.
+
 ## 2026-12-30 14:58 — feat(admin): a morning email when something needs attention
 
 The admin only helps when someone opens it. Vercel now runs the same checks every morning and Resend sends an email, but only when there is something to do. A first problem is checked again a minute later, because a short hiccup should not send an email. Deadlines are named 30, 7 and 1 days before, and every day once they have passed. Other problems repeat each morning until they are fixed, because nothing is stored between runs. Vercel can start the same run twice, so each day has a key that makes Resend send only one.

@@ -43,6 +43,8 @@ Set these in `.env.local` for local use, and in the Vercel project for productio
 
 `/content/portfolio` edits the portfolio's content. Saving commits to its `main` branch, so it goes live, from a local run too. "Previous versions" does the same with an earlier version of the file. To make another site editable, give its entry in `app/admin/apps.ts` a `content` part and add its token.
 
+The Vercel project's Firewall has one rule, `Sign-in limit`: 10 requests to `/signin/submit` in 10 minutes for each IP address, then 429. It is not in the code, so a new project needs it added by hand.
+
 ### Morning email
 
 Vercel calls `/morning` once a day, between 6:00 and 6:59 UTC (`vercel.json`). It sends an email only when the admin shows a problem that is still there a minute later, or a deadline is 30, 7 or 1 days away. Its runs are in the Vercel project's logs.
