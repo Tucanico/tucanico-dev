@@ -78,7 +78,14 @@ export default async function AdminPage() {
 
   return (
     <main className={styles.page}>
-      <h1 className={styles.title}>App status</h1>
+      <div className={styles.topBar}>
+        <h1 className={styles.title}>App status</h1>
+        <form action="/signout" method="post">
+          <button type="submit" className={styles.signOut}>
+            Sign out
+          </button>
+        </form>
+      </div>
       {results.map((result) => (
         <App key={result.name} {...result} />
       ))}

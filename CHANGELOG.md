@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-30 09:51 — feat(admin): sign-out button and limited sign-in attempts
+
+A session could only be ended by clearing cookies, and nothing slowed down password guessing. The projects page now has a sign-out button. Five wrong passwords from one address block it for 15 minutes. The count lives in each server instance's memory, so on Vercel it slows guessing down but is not a strict limit.
+
 ## 2026-12-30 09:47 — feat(admin): password-only sign-in page
 
 The browser's login popup asked for a username that was never used. A sign-in page now asks only for the password and keeps the session for 30 days in a signed cookie. The signature depends on `ADMIN_PASSWORD`, so changing the password ends every open session.

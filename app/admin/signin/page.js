@@ -1,11 +1,18 @@
+import { LOCK_MINUTES } from "./attempts";
 import styles from "./signin.module.css";
 
 export const metadata = {
   title: "Sign in | Tucanico admin",
 };
 
+const ERRORS = {
+  password: "Wrong password. Try again.",
+  locked: `Too many wrong passwords. Try again in ${LOCK_MINUTES} minutes.`,
+};
+
 export default async function SignInPage({ searchParams }) {
-  const { error } = await searchParams;
+  const { error: code } = await searchParams;
+  const error = Object.hasOwn(ERRORS, code ?? "") ? ERRORS[code] : undefined;
 
   return (
     <main>
@@ -24,7 +31,7 @@ export default async function SignInPage({ searchParams }) {
         />
         {error && (
           <p id="error" role="alert" className={styles.error}>
-            Wrong password. Try again.
+            {error}
           </p>
         )}
         <button type="submit">Sign in</button>

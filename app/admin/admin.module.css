@@ -13,9 +13,37 @@
   color: inherit;
 }
 
+.topBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
 .title {
-  margin: 0 0 1.5rem;
+  margin: 0;
   font-size: 1.5rem;
+}
+
+.signOut {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #525252;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.signOut:hover {
+  background: #171717;
+}
+
+.signOut:focus-visible {
+  outline: 2px solid #4ade80;
+  outline-offset: 2px;
 }
 
 .app {

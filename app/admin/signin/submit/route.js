@@ -1,13 +1,21 @@
 import { cookies } from "next/headers";
+import { redirectTo } from "../../redirect";
 import { createSession, isPassword, SESSION_COOKIE, SESSION_SECONDS } from "../../session";
-
-const redirectTo = (location) => new Response(null, { status: 303, headers: { Location: location } });
+import { clearFailures, isLocked, recordFailure } from "../attempts";
 
 // A route and not a Server Action: an action's redirect renders "/" without going
 // through the proxy, which shows the public home page instead of the admin.
 export async function POST(request) {
   const formData = await request.formData();
-  if (!isPassword(formData.get("password"))) return redirectTo("/signin?error=1");
+  // Vercel overwrites this header, so a visitor cannot fake another address.
+  const address = request.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown";
+
+  if (isLocked(address)) return redirectTo("/signin?error=locked");
+  if (!isPassword(formData.get("password"))) {
+    recordFailure(address);
+    return redirectTo(`/signin?error=${isLocked(address) ? "locked" : "password"}`);
+  }
+  clearFailures(address);
 
   const cookieStore = await cookies();
   cookieStore.set(SESSION_COOKIE, createSession(), {
