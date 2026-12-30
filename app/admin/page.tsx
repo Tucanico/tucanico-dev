@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import Header from "../header";
-import { apps } from "./apps";
-import { getDemoStatus } from "./demos";
 import { ago } from "./format";
 import { isError } from "./levels";
-import { getAppStatus } from "./status";
+import { getOverview } from "./overview";
 import { appBadge, capitalize, problemsOf, sectionBadge } from "./summary";
 import type { AppStatus, Level, Meter as MeterData, Monitor as MonitorData, Result, Row, Section as SectionData } from "./types";
 import styles from "./admin.module.css";
@@ -141,7 +139,7 @@ function App(app: AppStatus) {
 export default async function AdminPage() {
   // Without this the checks would run once at build time and be served forever.
   await connection();
-  const results = await Promise.all([...apps.map(getAppStatus), getDemoStatus()]);
+  const results = await getOverview();
 
   return (
     <>

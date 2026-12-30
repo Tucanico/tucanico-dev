@@ -16,7 +16,15 @@ export type AppConfig = {
 
 export type Level = "ok" | "warning" | "error" | "unknown";
 
-export type Row = { label: Text; value: Text; detail?: Text; level?: Level; problem?: Text };
+export type Row = {
+  label: Text;
+  value: Text;
+  detail?: Text;
+  level?: Level;
+  problem?: Text;
+  // Only for deadlines.
+  daysLeft?: number;
+};
 export type Meter = { label: Text; value: Text; total?: Text; detail?: Text; share: number; level?: Level };
 export type Section = { title: Text; rows: Row[] };
 export type Details = { meters: Meter[]; sections: Section[] };

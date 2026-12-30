@@ -37,8 +37,15 @@ Set these in `.env.local` for local use, and in the Vercel project for productio
 | `PORTFOLIO_STATUS_TOKEN` | Reads Portfolio's `/api/status` |
 | `JOKES_STATUS_TOKEN` | Reads Very Bad Jokes's `/api/status` |
 | `CLAUDIA_STATUS_TOKEN` | Reads Ciao Claudia's `/api/status` |
+| `CRON_SECRET` | Lets only Vercel start the morning check. Any random text of 16 characters or more |
+| `RESEND_API_KEY` | Sends the morning email |
+| `ALERT_EMAIL` | Receives it. Must be the address of the Resend account, unless a domain is verified there |
 | `PORTFOLIO_GITHUB_TOKEN` | Edits Portfolio's content. Fine-grained GitHub token, only for `Tucanico/portfolio`, with Contents: read and write |
 
 `/content/portfolio` edits the portfolio's content. Saving commits to its `main` branch, so it goes live, from a local run too. "Previous versions" does the same with an earlier version of the file. To make another site editable, give its entry in `app/admin/apps.ts` a `content` part and add its token.
+
+### Morning email
+
+Vercel calls `/morning` once a day, between 6:00 and 6:59 UTC (`vercel.json`). It sends an email only when the admin shows a problem that is still there a minute later, or a deadline is 30, 7 or 1 days away. Its runs are in the Vercel project's logs.
 
 Locally, open http://admin.localhost:3000 while `npm run dev` is running.

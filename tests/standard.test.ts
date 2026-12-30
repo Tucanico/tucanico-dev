@@ -38,7 +38,7 @@ test("the documented example is read whole", () => {
       {
         title: "Deadlines",
         rows: [
-          { label: "2026-02-10", problem: "Free trial ends", value: "31 days left", detail: "Free trial ends" },
+          { label: "2026-02-10", problem: "Free trial ends", value: "31 days left", detail: "Free trial ends", daysLeft: 31 },
         ],
       },
       {
@@ -62,13 +62,13 @@ test("problems are counted from usage, items and deadlines, once each", () => {
 });
 
 test.each([
-  ["2026-01-09", "Overdue", "error"],
-  ["2026-02-09", "30 days left", "warning"],
-  ["2026-02-10", "31 days left", undefined],
-])("a deadline on %s shows as %s", (date, value, level) => {
+  ["2026-01-09", "Overdue", "error", -1],
+  ["2026-02-09", "30 days left", "warning", 30],
+  ["2026-02-10", "31 days left", undefined, 31],
+])("a deadline on %s shows as %s", (date, value, level, daysLeft) => {
   const data = { ...example(), deadlines: [{ date, what: "Renew" }] };
   const section = readStandard(data).sections.find(({ title }) => title === "Deadlines");
-  expect(section?.rows).toEqual([{ label: date, problem: "Renew", value, detail: "Renew", level }]);
+  expect(section?.rows).toEqual([{ label: date, problem: "Renew", value, detail: "Renew", level, daysLeft }]);
 });
 
 test("usage that could not be read is a problem, and units are shown", () => {

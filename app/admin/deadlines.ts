@@ -13,5 +13,6 @@ export function deadlineRow({ date, what }: Deadline): Row {
     value: days < 0 ? "Overdue" : `${days} days left`,
     detail: what,
     level: days < 0 ? "error" : days <= WARNING_DAYS ? "warning" : undefined,
+    daysLeft: days,
   };
 }
