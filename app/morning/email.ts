@@ -1,23 +1,21 @@
+// Resend only accepts a sender on a domain that is verified there.
+const FROM = "Tucanico admin <admin@tucanico.dev>";
+const TO = "tech@jacopolombardo.com";
 const TIMEOUT_MS = 15000;
-
-function variable(name: string) {
-  const value = process.env[name];
-  if (!value) throw new Error(`${name} is not set`);
-  return value;
-}
 
 // `key` makes Resend send an email only once in 24 hours, however often it is asked.
 export async function sendEmail({ subject, text, key }: { subject: string; text: string; key: string }) {
+  const token = process.env.RESEND_API_KEY;
+  if (!token) throw new Error("RESEND_API_KEY is not set");
+
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
-      Authorization: `Bearer ${variable("RESEND_API_KEY")}`,
+      Authorization: `Bearer ${token}`,
       "Content-Type": "application/json",
       "Idempotency-Key": key,
     },
-    // Without a domain of its own, a Resend account can only write from this address,
-    // and only to its owner.
-    body: JSON.stringify({ from: "Tucanico admin <onboarding@resend.dev>", to: variable("ALERT_EMAIL"), subject, text }),
+    body: JSON.stringify({ from: FROM, to: TO, subject, text }),
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
   // Already sent with this key, with a text that was a little different.

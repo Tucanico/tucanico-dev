@@ -24,7 +24,6 @@ beforeEach(() => {
   vi.setSystemTime(new Date("2026-01-10T06:30:00Z"));
   vi.stubEnv("CRON_SECRET", "cron-secret");
   vi.stubEnv("RESEND_API_KEY", "email-key");
-  vi.stubEnv("ALERT_EMAIL", "me@example.com");
   vi.stubGlobal("fetch", vi.fn(async () => Response.json({ id: "1" })));
 });
 
@@ -68,8 +67,8 @@ test("a problem that stays is sent, once a day", async () => {
   expect(url).toBe("https://api.resend.com/emails");
   expect(options?.headers).toMatchObject({ Authorization: "Bearer email-key", "Idempotency-Key": "morning-2026-01-10" });
   expect(JSON.parse(options?.body as string)).toEqual({
-    from: "Tucanico admin <onboarding@resend.dev>",
-    to: "me@example.com",
+    from: "Tucanico admin <admin@tucanico.dev>",
+    to: "tech@jacopolombardo.com",
     subject: "Needs attention: Bufala",
     text: "Bufala, https://bufala.app/\n- Web Risk: Failing (http_401)\n\nSee everything: https://admin.tucanico.dev/\n",
   });

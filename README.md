@@ -38,8 +38,7 @@ Set these in `.env.local` for local use, and in the Vercel project for productio
 | `JOKES_STATUS_TOKEN` | Reads Very Bad Jokes's `/api/status` |
 | `CLAUDIA_STATUS_TOKEN` | Reads Ciao Claudia's `/api/status` |
 | `CRON_SECRET` | Lets only Vercel start the morning check. Any random text of 16 characters or more |
-| `RESEND_API_KEY` | Sends the morning email |
-| `ALERT_EMAIL` | Receives it. Must be the address of the Resend account, unless a domain is verified there |
+| `RESEND_API_KEY` | Sends the morning email. Both addresses are in `app/morning/email.ts` |
 | `PORTFOLIO_GITHUB_TOKEN` | Edits Portfolio's content. Fine-grained GitHub token, only for `Tucanico/portfolio`, with Contents: read and write |
 
 `/content/portfolio` edits the portfolio's content. Saving commits to its `main` branch, so it goes live, from a local run too. "Previous versions" does the same with an earlier version of the file. To make another site editable, give its entry in `app/admin/apps.ts` a `content` part and add its token.
