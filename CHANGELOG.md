@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-30 10:38 — fix(admin): a failed nightly job counts once
+
+Tucanico TV reports its nightly jobs one by one and again as a single check, so one failed backup showed as two problems. The check is now left out when a job already reports the problem. It still counts alone, because that can mean that no job ran.
+
 ## 2026-12-30 10:34 — feat(admin): tile design with problems first
 
 The page listed every figure with the same weight, so a problem was easy to miss. Each app is now a tile that opens with a count of its problems and their list, then its main usage as bars, then its sections folded. The badge says "All good" only when Better Stack reports the app up, both sources answered and no row is a problem. The sign-in page has the same style. This design was chosen from four mock-ups.

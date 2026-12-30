@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { bufalaSections, tucanicoTvSections } from "../app/admin/sections";
+import { problemsOf } from "../app/admin/summary";
 
 const NOW = new Date("2026-01-10T12:00:00Z");
 
@@ -69,6 +70,16 @@ test("Tucanico TV problems keep their level and message", () => {
   const sections = tucanicoTvSections(data);
   expect(row(sections, "Backup")).toMatchObject({ value: "Disk full", level: "error" });
   expect(row(sections, "0123456").level).toBe("error");
+});
+
+test("a failed nightly job is one problem, not two", () => {
+  const problems = (data) => problemsOf({ details: { value: { sections: tucanicoTvSections(data) } } });
+  const data = tucanicoTv();
+  data.checks.push({ key: "nightly", name: "Nightly jobs", value: "Backup failed", level: "error" });
+  // Alone, the check still counts.
+  expect(problems(data).map(({ label }) => label)).toEqual(["Nightly jobs"]);
+  data.nightly.backup.level = "error";
+  expect(problems(data).map(({ label }) => label)).toEqual(["Backup"]);
 });
 
 test("Bufala without problems is all ok", () => {

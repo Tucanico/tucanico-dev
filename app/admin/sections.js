@@ -1,5 +1,5 @@
 import { ago, bytes } from "./format";
-import { warnIf, whatsappLevels } from "./levels";
+import { isProblem, warnIf, whatsappLevels } from "./levels";
 
 // Each function turns an app's /api/status answer into
 // [{ title, rows: [{ label, value, detail?, level?, problem? }] }].
@@ -18,10 +18,29 @@ export function tucanicoTvSections(data) {
     .map(([status, list]) => `${list.length} ${status}`)
     .join(", ");
 
+  const nightlyRows = [
+    {
+      label: "Catalogue",
+      value: nightly.catalogue.error ?? ago(nightly.catalogue.finishedAt),
+      detail: `${nightly.catalogue.added} added, ${nightly.catalogue.failed} failed`,
+      level: nightly.catalogue.level,
+    },
+    {
+      label: "Backup",
+      value: nightly.backup.error ?? ago(nightly.backup.at),
+      detail: `${bytes(nightly.backup.bytes ?? 0)}, ${nightly.backup.kept} kept`,
+      level: nightly.backup.level,
+    },
+  ];
+  // The app also sums up the jobs in one check. When a job already reports the
+  // problem, that check would count it twice. Alone, it can mean that no job ran.
+  const jobFailed = nightlyRows.some(isProblem);
+  const checks = data.checks.filter(({ key, level }) => !(key === "nightly" && jobFailed && isProblem({ level })));
+
   return [
     {
       title: "Checks",
-      rows: data.checks.map(({ name, value, detail, level }) => ({
+      rows: checks.map(({ name, value, detail, level }) => ({
         label: name,
         value,
         detail,
@@ -30,20 +49,7 @@ export function tucanicoTvSections(data) {
     },
     {
       title: "Nightly jobs",
-      rows: [
-        {
-          label: "Catalogue",
-          value: nightly.catalogue.error ?? ago(nightly.catalogue.finishedAt),
-          detail: `${nightly.catalogue.added} added, ${nightly.catalogue.failed} failed`,
-          level: nightly.catalogue.level,
-        },
-        {
-          label: "Backup",
-          value: nightly.backup.error ?? ago(nightly.backup.at),
-          detail: `${bytes(nightly.backup.bytes ?? 0)}, ${nightly.backup.kept} kept`,
-          level: nightly.backup.level,
-        },
-      ],
+      rows: nightlyRows,
     },
     {
       title: "Usage",
