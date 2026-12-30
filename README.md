@@ -22,7 +22,11 @@ Set these in `.env.local` for local use, and in the Vercel project for productio
 | `BETTERSTACK_API_TOKEN` | Reads the monitors |
 | `BETTERSTACK_TUCANICO_MONITOR_ID` | Tucanico TV monitor |
 | `BETTERSTACK_BUFALA_MONITOR_ID` | Bufala monitor |
+| `BETTERSTACK_ARDA_MONITOR_ID` | Arda Archive monitor |
+| `BETTERSTACK_PORTFOLIO_MONITOR_ID` | Portfolio monitor |
 | `TUCANICO_STATUS_TOKEN` | Reads Tucanico TV's `/api/status` |
 | `BUFALA_STATUS_TOKEN` | Reads Bufala's `/api/status` |
+| `ARDA_STATUS_TOKEN` | Reads Arda Archive's `/api/status` |
+| `PORTFOLIO_STATUS_TOKEN` | Reads Portfolio's `/api/status` |
 
 Locally, open http://admin.localhost:3000 while `npm run dev` is running.

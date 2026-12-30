@@ -20,4 +20,18 @@ export const apps = [
     meters: bufalaMeters,
     sections: bufalaSections,
   },
+  {
+    name: "Arda Archive",
+    url: "https://arda-archive.tucanico.workers.dev/",
+    statusUrl: "https://arda-archive.tucanico.workers.dev/api/status",
+    statusTokenEnv: "ARDA_STATUS_TOKEN",
+    monitorIdEnv: "BETTERSTACK_ARDA_MONITOR_ID",
+  },
+  {
+    name: "Portfolio",
+    url: "https://jacopolombardo.com/",
+    statusUrl: "https://jacopolombardo.com/api/status",
+    statusTokenEnv: "PORTFOLIO_STATUS_TOKEN",
+    monitorIdEnv: "BETTERSTACK_PORTFOLIO_MONITOR_ID",
+  },
 ];

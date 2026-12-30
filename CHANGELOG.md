@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-30 11:03 — feat(admin): Arda Archive and Portfolio
+
+Two more apps on the page. Both use the common status format, so they need no code of their own.
+
 ## 2026-12-30 10:47 — feat(admin): common status format
 
 Each app answered in its own way, so every new one needed its own code here. The admin now reads one common format, described in `docs/status-format.md`, from any app that sends it. The app itself says what is a problem. Tucanico TV and Bufala keep working with their old formats until they move. An answer that does not fit names the faulty part on the page.
