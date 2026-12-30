@@ -43,6 +43,23 @@ export function emptyForm(schema) {
   return schema.type === "boolean" ? false : "";
 }
 
+const EXAMPLE_LENGTH = 60;
+
+// For each typed field of the schema, the first value it has in the content: it shows
+// the format better than a rule would, and needs nothing from the schema.
+export function examplesOf(schema, data, examples = new Map()) {
+  if (isObjectSchema(schema)) {
+    for (const [name, property] of Object.entries(schema.properties)) examplesOf(property, data?.[name], examples);
+  } else if (isListSchema(schema)) {
+    for (const item of data ?? []) examplesOf(schema.items, item, examples);
+  } else if (!examples.has(schema) && ["string", "number"].includes(typeof data)) {
+    const [line] = String(data).trim().split("\n");
+    const text = line.length > EXAMPLE_LENGTH ? `${line.slice(0, EXAMPLE_LENGTH).trimEnd()}…` : line;
+    if (text) examples.set(schema, `e.g. ${text}`);
+  }
+  return examples;
+}
+
 export const newEntry = (schema) => ({ key: `new-${crypto.randomUUID()}`, isNew: true, value: emptyForm(schema) });
 
 export const childPath = (path, segment) => `${path}/${escapeSegment(segment)}`;

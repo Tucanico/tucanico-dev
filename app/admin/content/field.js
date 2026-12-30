@@ -44,7 +44,7 @@ function Picker({ options, value, onChange, ...props }) {
 }
 
 function Input({ schema, value, onChange, isLocked, ...props }) {
-  const { schema: root, form } = useContext(FormContext);
+  const { schema: root, form, examples } = useContext(FormContext);
 
   if (schema.enum || schema["x-ref"]) {
     const options = schema.enum ?? idsOf(root, form, schema["x-ref"]);
@@ -64,7 +64,14 @@ function Input({ schema, value, onChange, isLocked, ...props }) {
     );
   }
   if (schema.type === "string") {
-    const text = { ...props, className: ui.input, readOnly: isLocked, value: value ?? "", onChange: (event) => onChange(event.target.value) };
+    const text = {
+      ...props,
+      className: ui.input,
+      placeholder: examples.get(schema),
+      readOnly: isLocked,
+      value: value ?? "",
+      onChange: (event) => onChange(event.target.value),
+    };
     return schema["x-multiline"] ? <textarea {...text} rows={6} /> : <input {...text} type="text" />;
   }
   return (
@@ -72,6 +79,7 @@ function Input({ schema, value, onChange, isLocked, ...props }) {
       {...props}
       type="number"
       className={ui.input}
+      placeholder={examples.get(schema)}
       readOnly={isLocked}
       min={schema.minimum}
       max={schema.maximum}

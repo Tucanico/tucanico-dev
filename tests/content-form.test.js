@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { emptyForm, errorsByPath, fromForm, idsOf, markSaved, newEntry, removeReferences, toForm, usersOf } from "../app/admin/content/form";
+import { emptyForm, errorsByPath, examplesOf, fromForm, idsOf, markSaved, newEntry, removeReferences, toForm, usersOf } from "../app/admin/content/form";
 import { commitMessage } from "../app/admin/content/message";
 import { labelOf } from "../app/admin/content/schema";
 import { content, schema } from "./content.fixtures";
@@ -20,6 +20,20 @@ test("a new entry has the required fields in order, with nothing chosen", () => 
     '{"id":"","name":"","kind":"","pages":"","sold":false}',
   );
   expect(emptyForm(schema.properties.header)).toEqual({ heading: "" });
+});
+
+test("a field's example is its first value in the content, cut to one short line", () => {
+  // As it arrives from GitHub, where no two fields share an object.
+  const parsed = JSON.parse(JSON.stringify(schema));
+  const data = content();
+  data.header.heading = `${"a".repeat(80)}\nsecond line`;
+  const examples = examplesOf(parsed, data);
+  const authors = parsed.properties.authors.items.properties;
+
+  expect(examples.get(parsed.properties.header.properties.heading)).toBe(`e.g. ${"a".repeat(60)}…`);
+  expect(examples.get(parsed.properties.books.items.properties.pages)).toBe("e.g. 10");
+  expect(examples.get(authors.picture)).toBe("e.g. /y.svg");
+  expect(examples.get(parsed.properties.header.properties.note)).toBeUndefined();
 });
 
 test("an entry stops being new once it is saved", () => {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { countErrors, childPath, errorsByPath, fromForm, markSaved, removeReferences, toForm, usersOf } from "./form";
+import { countErrors, childPath, errorsByPath, examplesOf, fromForm, markSaved, removeReferences, toForm, usersOf } from "./form";
 import { FormContext, Field } from "./field";
 import { idKeyOf } from "./schema";
 import styles from "./content.module.css";
@@ -127,6 +127,7 @@ function RemoveDialog({ name, users, onConfirm, onClose }) {
 
 export default function Editor({ slug, schema, data, sha: loadedSha }) {
   const [form, setForm] = useState(() => toForm(data));
+  const [examples] = useState(() => examplesOf(schema, data));
   const [sha, setSha] = useState(loadedSha);
   const [savedText, setSavedText] = useState(() => JSON.stringify(data));
   const [errors, setErrors] = useState({});
@@ -206,7 +207,7 @@ export default function Editor({ slug, schema, data, sha: loadedSha }) {
   const [, activeSchema] = sections.find(([name]) => name === active);
 
   return (
-    <FormContext value={{ schema, form, errors, clearErrors, requestRemoval }}>
+    <FormContext value={{ schema, form, examples, errors, clearErrors, requestRemoval }}>
       <div className={styles.columns}>
         <nav className={styles.menu} aria-label="Sections">
           {sections.map(([name, property]) => {

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-30 11:51 — feat(admin): examples in the empty fields of the content editor
+
+An empty field gave no hint of the format expected. It now shows an example: the first value that field already has in the content, so other sites get theirs without any setup.
+
 ## 2026-12-30 11:39 — feat(admin): content editor for the portfolio
 
 The portfolio's content is one JSON file on GitHub, so every small edit meant a commit by hand. The admin now builds a form from that repository's own schema, checks the content on the server and commits it, then tells when it is live. Nothing in it is specific to the portfolio, so other sites can use it with their own schema. A file that changed in the meantime is never overwritten. Loading and saving check the session themselves, besides the proxy, and saving refuses requests from other sites. Adds `ajv`, the validator the portfolio's build already uses.
