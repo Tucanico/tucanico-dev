@@ -1,16 +1,24 @@
 .page {
   display: block;
   box-sizing: border-box;
-  max-width: 64rem;
+  max-width: 76rem;
   margin: 0 auto;
-  padding: 2rem 1rem;
+  padding: 1.5rem 1.25rem 4rem;
   text-align: left;
   font-size: 1rem;
   font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
 }
 
 .page a {
   color: inherit;
+}
+
+.page a:focus-visible,
+.section summary:focus-visible {
+  outline: 2px solid var(--warning);
+  outline-offset: 2px;
 }
 
 .topBar {
@@ -21,59 +29,173 @@
   margin-bottom: 1.5rem;
 }
 
-.title {
-  margin: 0;
-  font-size: 1.5rem;
-}
-
-.app {
-  margin-bottom: 1.5rem;
-  padding: 1.25rem 1rem;
-  border: 1px solid #262626;
-  border-radius: 0.5rem;
-}
-
-.header {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
-.name {
+.topBar h1 {
   margin: 0;
   font-size: 1.25rem;
 }
 
-.status {
-  text-transform: capitalize;
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  align-items: start;
+  gap: 1.25rem;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.header h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  letter-spacing: -0.02em;
+}
+
+.header a {
+  text-decoration: none;
+}
+
+.header a:hover {
+  text-decoration: underline;
+}
+
+/* The level sets the text colour, which fills the badge. The text itself is dark. */
+.badge {
+  flex: none;
+  padding: 0.25rem 0.75rem;
+  border-radius: 99px;
+  background: currentColor;
+  font-size: 0.8125rem;
+}
+
+.badge span {
+  color: var(--background);
+}
+
+.note {
+  margin: 0.25rem 0 0;
+  font-size: 0.875rem;
+}
+
+.problems {
+  margin: 1.25rem 0 0;
+  padding: 0.35rem 1rem;
+  border-radius: 0.75rem;
+  background: var(--raised);
+  font-size: 0.875rem;
+  list-style: none;
+}
+
+.problems li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.55rem 0;
+}
+
+.problems li + li {
+  border-top: 1px solid var(--line);
+}
+
+.problems span,
+.problems strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.problems strong {
+  flex: none;
+  max-width: 60%;
+  text-align: right;
+}
+
+.meters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(max(8.5rem, 40%), 1fr));
+  gap: 1.1rem 1.25rem;
+  margin: 1.5rem 0 0;
+  font-size: 0.8125rem;
+}
+
+.meters > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.meters dd {
+  margin: 0;
+}
+
+.meters strong {
+  font-size: 1.375rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.bar {
+  height: 6px;
+  margin-top: 0.45rem;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--line);
+}
+
+.bar div {
+  height: 100%;
+  border-radius: 99px;
+  background: currentColor;
 }
 
 .sections {
-  columns: 2 20rem;
-  column-gap: 2.5rem;
+  margin-top: 1.5rem;
 }
 
 .section {
-  break-inside: avoid;
-  padding-top: 1rem;
+  border-top: 1px solid var(--line);
 }
 
-.sectionTitle {
-  margin: 0 0 0.25rem;
-  font-size: 1rem;
+.section summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.8rem 0;
+  font-size: 0.875rem;
+  list-style: none;
+  cursor: pointer;
+}
+
+.section summary::-webkit-details-marker {
+  display: none;
+}
+
+.section h3 {
+  margin: 0;
+  font-size: 0.9375rem;
+}
+
+.section summary > span {
+  flex: none;
+}
+
+.section summary:hover h3 {
+  text-decoration: underline;
 }
 
 .rows {
   margin: 0;
+  padding-bottom: 0.75rem;
 }
 
 .row {
   display: flex;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.5rem 0;
-  border-bottom: 1px solid #262626;
+  padding: 0.35rem 0;
   font-size: 0.875rem;
 }
 
@@ -90,9 +212,4 @@
   margin: 0;
   text-align: right;
   overflow-wrap: anywhere;
-}
-
-.detail {
-  color: #a3a3a3;
-  font-size: 0.875rem;
 }

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-30 10:34 — feat(admin): tile design with problems first
+
+The page listed every figure with the same weight, so a problem was easy to miss. Each app is now a tile that opens with a count of its problems and their list, then its main usage as bars, then its sections folded. The badge says "All good" only when Better Stack reports the app up, both sources answered and no row is a problem. The sign-in page has the same style. This design was chosen from four mock-ups.
+
 ## 2026-12-30 10:08 — feat(admin): Bufala problems follow its status format
 
 The Bufala section was built from one healthy answer, so its problems were shown as raw data. It now follows the documented format. The hourly check counts as down after 75 minutes of silence, and each failing service is named. WhatsApp use above 80% of a limit, failed replies, email worker problems and parts that could not be read are warnings. A part that comes back empty no longer hides the rest of the section.

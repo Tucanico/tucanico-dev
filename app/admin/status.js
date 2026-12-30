@@ -37,10 +37,10 @@ async function getMonitor(app) {
   return { status, checkedAt: last_checked_at, url: web_url, availability, incidents: number_of_incidents };
 }
 
-async function getSections(app) {
+async function getDetails(app) {
   const data = await getJson(app.statusUrl, app.statusTokenEnv);
   try {
-    return app.sections(data);
+    return { meters: app.meters(data), sections: app.sections(data) };
   } catch (error) {
     // The app changed its answer: this must not take the whole page down.
     console.error(`Unexpected status format from ${app.name}`, error);
@@ -55,6 +55,6 @@ const settle = (promise) =>
   );
 
 export async function getAppStatus(app) {
-  const [monitor, sections] = await Promise.all([settle(getMonitor(app)), settle(getSections(app))]);
-  return { name: app.name, url: app.url, monitor, sections };
+  const [monitor, details] = await Promise.all([settle(getMonitor(app)), settle(getDetails(app))]);
+  return { name: app.name, url: app.url, monitor, details };
 }

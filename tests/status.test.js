@@ -7,6 +7,7 @@ const app = {
   statusUrl: "https://example.com/api/status",
   statusTokenEnv: "EXAMPLE_STATUS_TOKEN",
   monitorIdEnv: "EXAMPLE_MONITOR_ID",
+  meters: () => [],
   sections: (data) => [{ title: data.title.trim(), rows: [] }],
 };
 
@@ -54,7 +55,7 @@ test("joins the monitor and the app's own details", async () => {
         incidents: 2,
       },
     },
-    sections: { value: [{ title: "Details", rows: [] }] },
+    details: { value: { meters: [], sections: [{ title: "Details", rows: [] }] } },
   });
 });
 
@@ -68,9 +69,9 @@ test("each service only receives its own token", async () => {
 
 test("a failing monitor still leaves the app's details", async () => {
   answers.sla = () => new Response(null, { status: 401 });
-  const { monitor: failed, sections } = await getAppStatus(app);
+  const { monitor: failed, details } = await getAppStatus(app);
   expect(failed).toEqual({ error: "HTTP 401" });
-  expect(sections.value).toHaveLength(1);
+  expect(details.value.sections).toHaveLength(1);
 });
 
 test.each([
@@ -80,23 +81,23 @@ test.each([
   ["Timed out", () => Promise.reject(new DOMException("", "TimeoutError"))],
 ])("a failing app is reported as %s and leaves the monitor", async (message, answer) => {
   answers.app = answer;
-  const { monitor: working, sections } = await getAppStatus(app);
-  expect(sections).toEqual({ error: message });
+  const { monitor: working, details } = await getAppStatus(app);
+  expect(details).toEqual({ error: message });
   expect(working.value.status).toBe("up");
 });
 
 test("a changed answer is reported instead of breaking the page", async () => {
   const log = vi.spyOn(console, "error").mockImplementation(() => {});
   answers.app = () => Response.json({});
-  expect((await getAppStatus(app)).sections).toEqual({ error: "Unexpected format" });
+  expect((await getAppStatus(app)).details).toEqual({ error: "Unexpected format" });
   expect(log).toHaveBeenCalledOnce();
 });
 
 test("a missing variable is named", async () => {
   vi.stubEnv("EXAMPLE_STATUS_TOKEN", "");
   vi.stubEnv("EXAMPLE_MONITOR_ID", "");
-  const { monitor: noId, sections } = await getAppStatus(app);
+  const { monitor: noId, details } = await getAppStatus(app);
   expect(noId.error).toBe("EXAMPLE_MONITOR_ID is not set");
-  expect(sections.error).toBe("EXAMPLE_STATUS_TOKEN is not set");
+  expect(details.error).toBe("EXAMPLE_STATUS_TOKEN is not set");
   expect(fetch).not.toHaveBeenCalled();
 });

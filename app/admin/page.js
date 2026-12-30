@@ -1,7 +1,9 @@
 import { connection } from "next/server";
 import { apps } from "./apps";
 import { ago } from "./format";
+import { isError } from "./levels";
 import { getAppStatus } from "./status";
+import { appBadge, capitalize, problemsOf, sectionBadge } from "./summary";
 import styles from "./admin.module.css";
 import ui from "./ui.module.css";
 
@@ -9,16 +11,18 @@ export const metadata = {
   title: "Tucanico admin",
 };
 
-const LEVEL_CLASSES = { ok: ui.ok, up: ui.ok, error: ui.error, down: ui.error };
-
-const levelClass = (level) => (level ? (LEVEL_CLASSES[level] ?? ui.warning) : undefined);
+function levelClass(level) {
+  if (!level) return undefined;
+  if (level === "ok") return ui.ok;
+  return isError({ level }) ? ui.error : ui.warning;
+}
 
 function Monitor({ monitor: { value, error } }) {
-  if (error) return <p className={ui.warning}>Better Stack unavailable: {error}</p>;
+  if (error) return <p className={`${styles.note} ${ui.warning}`}>Better Stack unavailable: {error}</p>;
   return (
-    <p className={styles.detail}>
-      {value.availability}% uptime and {value.incidents} incidents in the last 30 days. Checked{" "}
-      {ago(value.checkedAt)} by{" "}
+    <p className={`${styles.note} ${ui.muted}`}>
+      {capitalize(value.status)}. {value.availability}% uptime and {value.incidents}{" "}
+      {value.incidents === 1 ? "incident" : "incidents"} in the last 30 days. Checked {ago(value.checkedAt)} by{" "}
       <a href={value.url} target="_blank" rel="noreferrer">
         Better Stack
       </a>
@@ -27,10 +31,42 @@ function Monitor({ monitor: { value, error } }) {
   );
 }
 
-function Section({ title, rows }) {
+function Problems({ rows }) {
   return (
-    <section className={styles.section}>
-      <h3 className={styles.sectionTitle}>{title}</h3>
+    <ul className={styles.problems}>
+      {rows.map(({ label, problem, value, level }, index) => (
+        <li key={`${label} ${index}`}>
+          <span>{problem ?? label}</span>
+          <strong className={levelClass(level)}>{value}</strong>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Meter({ label, value, total, share, level }) {
+  return (
+    <div>
+      <dt className={ui.muted}>{label}</dt>
+      <dd>
+        <strong className={level === "ok" ? undefined : levelClass(level)}>{value}</strong>{" "}
+        <span className={ui.muted}>of {total}</span>
+        <div className={styles.bar} aria-hidden="true">
+          <div className={levelClass(level ?? "ok")} style={{ width: `${Math.min(share, 1) * 100}%` }} />
+        </div>
+      </dd>
+    </div>
+  );
+}
+
+function Section({ title, rows }) {
+  const badge = sectionBadge({ rows });
+  return (
+    <details className={styles.section}>
+      <summary>
+        <h3>{title}</h3>
+        <span className={levelClass(badge.level) ?? ui.muted}>{badge.text}</span>
+      </summary>
       <dl className={styles.rows}>
         {rows.map(({ label, value, detail, level }, index) => (
           // The same problem can appear on several days, so labels can repeat.
@@ -38,36 +74,50 @@ function Section({ title, rows }) {
             <dt>{label}</dt>
             <dd>
               <span className={levelClass(level)}>{value}</span>
-              {detail && <span className={styles.detail}>{detail}</span>}
+              {detail && <span className={ui.muted}>{detail}</span>}
             </dd>
           </div>
         ))}
       </dl>
-    </section>
+    </details>
   );
 }
 
-function App({ name, url, monitor, sections }) {
-  const status = monitor.value?.status ?? "unknown";
+function App(app) {
+  const { name, url, monitor, details } = app;
+  const badge = appBadge(app);
+  const problems = problemsOf(app);
   return (
-    <article className={styles.app}>
+    <article className={ui.panel}>
       <header className={styles.header}>
-        <h2 className={styles.name}>
+        <h2>
           <a href={url} target="_blank" rel="noreferrer">
             {name}
           </a>
         </h2>
-        <strong className={`${styles.status} ${levelClass(status)}`}>{status}</strong>
+        <strong className={`${styles.badge} ${levelClass(badge.level)}`}>
+          <span>{badge.text}</span>
+        </strong>
       </header>
       <Monitor monitor={monitor} />
-      {sections.error ? (
-        <p className={ui.warning}>App details unavailable: {sections.error}</p>
+      {problems.length > 0 && <Problems rows={problems} />}
+      {details.error ? (
+        <p className={`${styles.note} ${ui.warning}`}>App details unavailable: {details.error}</p>
       ) : (
-        <div className={styles.sections}>
-          {sections.value.map((section) => (
-            <Section key={section.title} {...section} />
-          ))}
-        </div>
+        <>
+          {details.value.meters.length > 0 && (
+            <dl className={styles.meters}>
+              {details.value.meters.map((meter) => (
+                <Meter key={meter.label} {...meter} />
+              ))}
+            </dl>
+          )}
+          <div className={styles.sections}>
+            {details.value.sections.map((section) => (
+              <Section key={section.title} {...section} />
+            ))}
+          </div>
+        </>
       )}
     </article>
   );
@@ -81,16 +131,18 @@ export default async function AdminPage() {
   return (
     <main className={styles.page}>
       <div className={styles.topBar}>
-        <h1 className={styles.title}>App status</h1>
+        <h1>Tucanico admin</h1>
         <form action="/signout" method="post">
           <button type="submit" className={ui.secondaryButton}>
             Sign out
           </button>
         </form>
       </div>
-      {results.map((result) => (
-        <App key={result.name} {...result} />
-      ))}
+      <div className={styles.tiles}>
+        {results.map((result) => (
+          <App key={result.name} {...result} />
+        ))}
+      </div>
     </main>
   );
 }

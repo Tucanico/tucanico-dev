@@ -1,16 +1,48 @@
 /* Shared by every admin page: extend these with a new variant instead of copying them. */
 
+/* On html, so that the background also covers what lies outside the first screen. */
+html:has(.root) {
+  --background: #101418;
+  --surface: #1b2127;
+  --raised: #262e36;
+  --line: #36404a;
+  --border: #6b7a87;
+  --text: #eef1f3;
+  --muted: #9eabb5;
+  --ok: #5fd08a;
+  --warning: #ffb938;
+  --error: #ff7a66;
+}
+
+html:has(.root),
+html:has(.root) body {
+  background: var(--background);
+  color: var(--text);
+}
+
+.root {
+  height: 100%;
+}
+
+.panel {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 1.5rem;
+  border-radius: 1.25rem;
+  background: var(--surface);
+}
+
 .control {
   box-sizing: border-box;
-  border: 1px solid #525252;
-  border-radius: 0.5rem;
-  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 0.75rem;
+  background: var(--surface);
   color: inherit;
   font: inherit;
 }
 
 .control:focus-visible {
-  outline: 2px solid #4ade80;
+  outline: 2px solid var(--warning);
   outline-offset: 2px;
 }
 
@@ -18,39 +50,44 @@
   composes: control;
   width: 100%;
   padding: 0.75rem;
-  background: #171717;
+  border-color: var(--border);
+  background: var(--background);
 }
 
 .primaryButton {
   composes: control;
   width: 100%;
   padding: 0.75rem;
-  border-color: #e5e5e5;
-  background: #e5e5e5;
-  color: #0a0a0a;
+  background: var(--text);
+  color: var(--background);
   font-weight: 600;
   cursor: pointer;
 }
 
 .secondaryButton {
   composes: control;
-  padding: 0.5rem 0.75rem;
+  padding: 0.5rem 1rem;
+  border-radius: 99px;
   font-size: 0.875rem;
   cursor: pointer;
 }
 
 .secondaryButton:hover {
-  background: #171717;
+  background: var(--raised);
+}
+
+.muted {
+  color: var(--muted);
 }
 
 .ok {
-  color: #4ade80;
+  color: var(--ok);
 }
 
 .warning {
-  color: #fbbf24;
+  color: var(--warning);
 }
 
 .error {
-  color: #f87171;
+  color: var(--error);
 }

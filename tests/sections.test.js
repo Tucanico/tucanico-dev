@@ -17,7 +17,6 @@ const tucanicoTv = () => ({
     catalogue: { level: "ok", finishedAt: NOW - 2 * 3600000, added: 3, failed: 1, error: null },
     backup: { level: "ok", at: NOW - 3600000, bytes: 4413921, kept: 2, error: null },
   },
-  server: { traffic: { bytesOut: 3732915972, includedBytes: 20000000000000 } },
   streams: { now: 1 },
   waiting: {
     suggestions: { open: 0 },
@@ -60,7 +59,6 @@ test("Tucanico TV figures are readable", () => {
   const sections = tucanicoTvSections(tucanicoTv());
   expect(row(sections, "Catalogue")).toMatchObject({ value: "2 h ago", detail: "3 added, 1 failed" });
   expect(row(sections, "Backup")).toMatchObject({ value: "1 h ago", detail: "4.4 MB, 2 kept" });
-  expect(row(sections, "Traffic this month").value).toBe("3.7 GB of 20 TB");
   expect(row(sections, "0123456")).toMatchObject({ value: "Started 1 min ago", level: "ok" });
 });
 
@@ -160,5 +158,5 @@ test.each([
 ])("a deadline on %s shows as %s", (date, value, level) => {
   const data = bufala();
   data.deadlines = [{ date, what: "Renew" }];
-  expect(row(bufalaSections(data), date)).toEqual({ label: date, value, detail: "Renew", level });
+  expect(row(bufalaSections(data), date)).toEqual({ label: date, problem: "Renew", value, detail: "Renew", level });
 });

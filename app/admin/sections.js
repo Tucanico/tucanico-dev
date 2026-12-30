@@ -1,15 +1,17 @@
 import { ago, bytes } from "./format";
+import { warnIf, whatsappLevels } from "./levels";
 
 // Each function turns an app's /api/status answer into
-// [{ title, rows: [{ label, value, detail?, level? }] }].
+// [{ title, rows: [{ label, value, detail?, level?, problem? }] }].
 // `level` is "ok" or a problem level; rows without one are plain information.
+// `problem` names the row in the list of problems, when its label says too little there.
 
 const DEADLINE_WARNING_DAYS = 30;
 
 const okLevel = (ok) => (ok ? "ok" : "error");
 
 export function tucanicoTvSections(data) {
-  const { nightly, server, streams, waiting, deploy, costs } = data;
+  const { nightly, streams, waiting, deploy, costs } = data;
 
   // The answer also holds names and emails. Only the totals belong here.
   const accounts = Object.entries(Object.groupBy(data.accounts, ({ status }) => status))
@@ -55,10 +57,6 @@ export function tucanicoTvSections(data) {
           value: `${waiting.invites.pending} pending`,
           detail: `${waiting.invites.expired} expired, ${waiting.invites.notSent} not sent`,
         },
-        {
-          label: "Traffic this month",
-          value: `${bytes(server.traffic.bytesOut)} of ${bytes(server.traffic.includedBytes)}`,
-        },
         { label: "Mistral this month", value: `$${costs.mistral.usdEstimate}`, detail: `${costs.mistral.requests} requests` },
       ],
     },
@@ -67,6 +65,7 @@ export function tucanicoTvSections(data) {
       rows: [
         {
           label: deploy.commit.slice(0, 7),
+          problem: "Deploy",
           value: `Started ${ago(deploy.runningSince)}`,
           detail: deploy.subject,
           level: okLevel(deploy.ok),
@@ -94,12 +93,10 @@ const BUFALA_WORKER_PROBLEMS = {
 
 // The check runs every hour, so a longer silence means that it stopped.
 const HEALTH_MAX_AGE_MS = 75 * 60 * 1000;
-const WHATSAPP_WARNING_SHARE = 0.8;
 
 const NOT_READ = { value: "Not read", level: "warning" };
 
 const words = (code) => code.replaceAll("_", " ");
-const warnIf = (problem) => (problem ? "warning" : "ok");
 
 function counts(values) {
   return (
@@ -145,19 +142,23 @@ function whatsappRows(whatsapp) {
 
   const { messagesToday, dayLimit, repliesThisMonth, freeRepliesPerMonth, failedReplies24h } = whatsapp;
   const failedReplies = Object.entries(failedReplies24h).map(([code, count]) => `${words(code)}: ${count}`);
+  const levels = whatsappLevels(whatsapp);
   return [
     {
       label: "Messages today",
       value: `${messagesToday} of ${dayLimit}`,
-      level: warnIf(messagesToday > dayLimit * WHATSAPP_WARNING_SHARE),
+      problem: "WhatsApp messages today",
+      level: levels.messages,
     },
     {
       label: "Replies this month",
       value: `${repliesThisMonth} of ${freeRepliesPerMonth} free`,
-      level: warnIf(repliesThisMonth > freeRepliesPerMonth * WHATSAPP_WARNING_SHARE),
+      problem: "WhatsApp replies this month",
+      level: levels.replies,
     },
     {
       label: "Failed replies, 24 h",
+      problem: "Failed WhatsApp replies, 24 h",
       value: failedReplies.join(", ") || "none",
       level: warnIf(failedReplies.length > 0),
     },
@@ -171,7 +172,7 @@ function workerProblemName(kind) {
 }
 
 function workerRows(problems) {
-  if (!problems) return [{ label: "Problems", ...NOT_READ }];
+  if (!problems) return [{ label: "Problems", problem: "Email worker problems", ...NOT_READ }];
   if (problems.length === 0) return [{ label: "Problems", value: "None", level: "ok" }];
   return problems.map(({ day, kind, detail, times, lastAt }) => ({
     label: workerProblemName(kind),
@@ -202,7 +203,7 @@ export function bufalaSections(data) {
       title: "Checks made by users",
       rows: checks
         ? [...channelRows(checks.today, "Today"), ...channelRows(checks.month, "This month")]
-        : [{ label: "Checks", ...NOT_READ }],
+        : [{ label: "Checks", problem: "Checks made by users", ...NOT_READ }],
     },
     {
       title: "Deadlines",
@@ -210,6 +211,7 @@ export function bufalaSections(data) {
         const days = Math.ceil((new Date(date).getTime() - Date.now()) / 86400000);
         return {
           label: date,
+          problem: what,
           value: days < 0 ? "Overdue" : `${days} days left`,
           detail: what,
           level: days < 0 ? "error" : days <= DEADLINE_WARNING_DAYS ? "warning" : undefined,

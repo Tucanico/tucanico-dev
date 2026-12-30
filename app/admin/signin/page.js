@@ -17,7 +17,7 @@ export default async function SignInPage({ searchParams }) {
 
   return (
     <main>
-      <form action="/signin/submit" method="post" className={styles.form}>
+      <form action="/signin/submit" method="post" className={`${ui.panel} ${styles.form}`}>
         <h1 className={styles.title}>Tucanico admin</h1>
         <label htmlFor="password">Password</label>
         <input
