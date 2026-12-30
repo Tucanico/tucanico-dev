@@ -6,17 +6,18 @@
 npm install
 npm run dev
 npm run lint
+npm run typecheck
 npm test
 npm run build
 ```
 
 ## Public page
 
-`tucanico.dev` shows the apps listed in `app/sites.js`. Its status line needs the `BETTERSTACK_` variables below, one monitor for each app with a `monitorIdEnv`. If one is missing or Better Stack does not answer, the line stays hidden.
+`tucanico.dev` shows the apps listed in `app/sites.ts`. Its status line needs the `BETTERSTACK_` variables below, one monitor for each app with a `monitorIdEnv`. If one is missing or Better Stack does not answer, the line stays hidden.
 
 ## Admin
 
-`admin.tucanico.dev` shows the status of the apps listed in `app/admin/apps.js`. Better Stack says whether each app is up. The rest comes from the app's own `/api/status`.
+`admin.tucanico.dev` shows the status of the apps listed in `app/admin/apps.ts`. Better Stack says whether each app is up. The rest comes from the app's own `/api/status`.
 
 Set these in `.env.local` for local use, and in the Vercel project for production:
 
@@ -38,6 +39,6 @@ Set these in `.env.local` for local use, and in the Vercel project for productio
 | `CLAUDIA_STATUS_TOKEN` | Reads Ciao Claudia's `/api/status` |
 | `PORTFOLIO_GITHUB_TOKEN` | Edits Portfolio's content. Fine-grained GitHub token, only for `Tucanico/portfolio`, with Contents: read and write |
 
-`/content/portfolio` edits the portfolio's content. Saving commits to its `main` branch, so it goes live, from a local run too. "Previous versions" does the same with an earlier version of the file. To make another site editable, give its entry in `app/admin/apps.js` a `content` part and add its token.
+`/content/portfolio` edits the portfolio's content. Saving commits to its `main` branch, so it goes live, from a local run too. "Previous versions" does the same with an earlier version of the file. To make another site editable, give its entry in `app/admin/apps.ts` a `content` part and add its token.
 
 Locally, open http://admin.localhost:3000 while `npm run dev` is running.

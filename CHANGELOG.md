@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-30 14:50 — refactor: TypeScript
+
+The site started in JavaScript, and the admin followed it. It reads data from six apps, Better Stack and GitHub, where types catch the most mistakes, so all of it is now TypeScript in strict mode, tests included. Nothing changes in how it looks or works. `npm run typecheck` checks the types, and GitHub runs it too. TypeScript stays on version 6, because the lint tools do not accept 7 yet. The types say what an answer should hold; `readStandard` still checks what an app really sends.
+
 ## 2026-12-30 14:30 — feat(admin): quick links on each app
 
 When an app has a problem, its code, hosting and logs are now one click away. Cloudflare documents no link to a single app's logs, so those open the page for all of them.
