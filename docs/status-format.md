@@ -18,6 +18,7 @@ Status: in use. The admin reads it from any answer with a `schema` field, and st
 
 - `200` whenever the app can answer, even if it reports problems.
 - `401` with `{ "error": "unauthorized" }` when the token is missing or wrong.
+- `503` with `{ "error": "not_configured" }` when the app has no token set. It never answers without one.
 - Always `Cache-Control: no-store`.
 
 ## Answer
