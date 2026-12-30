@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
+import ConfirmDialog from "./confirm-dialog";
 import { countErrors, childPath, errorsByPath, examplesOf, fromForm, markSaved, removeReferences, toForm, usersOf } from "./form";
 import { FormContext, Field } from "./field";
+import History from "./history";
 import { idKeyOf } from "./schema";
 import styles from "./content.module.css";
 import ui from "../ui.module.css";
@@ -14,10 +16,10 @@ const SIGNED_OUT = "You were signed out, so nothing was saved. Your text is stil
 
 const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
 
-async function send(slug, body) {
+async function send(slug, action, body) {
   let response;
   try {
-    response = await fetch(`/content/${slug}/save`, {
+    response = await fetch(`/content/${slug}/${action}`, {
       method: "POST",
       // Without a session the proxy answers with a redirect to the sign-in page.
       redirect: "manual",
@@ -80,48 +82,21 @@ function Publishing({ publishing: { state, url }, onRetry }) {
   );
 }
 
-function RemoveDialog({ name, users, onConfirm, onClose }) {
-  const ref = useRef(null);
-  useEffect(() => ref.current.showModal(), []);
-
+function RemoveDialog({ name, users, ...props }) {
   return (
-    <dialog
-      ref={ref}
-      className={styles.dialog}
-      aria-labelledby="remove-title"
-      onClose={onClose}
-      onClick={(event) => event.target === ref.current && ref.current.close()}
-    >
-      <div className={styles.dialogBody}>
-        <h2 id="remove-title">Delete {name}?</h2>
-        {users.length > 0 && (
-          <>
-            <p>It will also be removed from the {plural(users.length, "entry").replace("entrys", "entries")} using it:</p>
-            <ul>
-              {users.map((user) => (
-                <li key={user}>{user}</li>
-              ))}
-            </ul>
-          </>
-        )}
-        <p className={ui.muted}>Nothing changes on the site until you save.</p>
-        <div className={styles.dialogButtons}>
-          <button type="button" className={ui.secondaryButton} onClick={() => ref.current.close()}>
-            Cancel
-          </button>
-          <button
-            type="button"
-            className={ui.dangerButton}
-            onClick={() => {
-              onConfirm();
-              ref.current.close();
-            }}
-          >
-            Delete
-          </button>
-        </div>
-      </div>
-    </dialog>
+    <ConfirmDialog title={`Delete ${name}?`} action="Delete" isDanger {...props}>
+      {users.length > 0 && (
+        <>
+          <p>It will also be removed from the {plural(users.length, "entry").replace("entrys", "entries")} using it:</p>
+          <ul>
+            {users.map((user) => (
+              <li key={user}>{user}</li>
+            ))}
+          </ul>
+        </>
+      )}
+      <p className={ui.muted}>Nothing changes on the site until you save.</p>
+    </ConfirmDialog>
   );
 }
 
@@ -137,6 +112,7 @@ export default function Editor({ slug, schema, data, sha: loadedSha }) {
   const [publishing, setPublishing] = usePublishing(slug);
   const sections = Object.entries(schema.properties);
   const [active, setActive] = useState(sections[0][0]);
+  const [isHistoryOpen, setIsHistoryOpen] = useState(false);
 
   const dirty = JSON.stringify(fromForm(form)) !== savedText;
   const errorCount = Object.keys(errors).length;
@@ -150,6 +126,7 @@ export default function Editor({ slug, schema, data, sha: loadedSha }) {
 
   function show(section) {
     setActive(section);
+    setIsHistoryOpen(false);
     window.scrollTo(0, 0);
   }
 
@@ -177,30 +154,50 @@ export default function Editor({ slug, schema, data, sha: loadedSha }) {
     });
   }
 
-  async function save() {
+  async function commit(action, body) {
     setSaving(true);
     setProblem(null);
     setErrors({});
-    const content = fromForm(form);
-    const { status, ...answer } = await send(slug, { sha, data: content });
+    const { status, ...answer } = await send(slug, action, { sha, ...body });
     setSaving(false);
 
     if (status === 200) {
+      if (!answer.unchanged) {
+        setSha(answer.sha);
+        setPublishing({ commit: answer.commit, url: answer.url, state: "waiting" });
+      }
+    } else if (status === 409) {
+      setProblem({ conflict: true });
+    } else if (status !== 422) {
+      setProblem({ message: status === 401 ? SIGNED_OUT : `Not saved. ${answer.error}.` });
+    }
+    return { status, ...answer };
+  }
+
+  async function save() {
+    const content = fromForm(form);
+    const answer = await commit("save", { data: content });
+    if (answer.status === 200) {
       setSavedText(JSON.stringify(content));
       setForm(markSaved);
-      if (answer.unchanged) return;
-      setSha(answer.sha);
-      setPublishing({ commit: answer.commit, url: answer.url, state: "waiting" });
-    } else if (status === 422) {
+    } else if (answer.status === 422) {
       const found = errorsByPath(form, answer.errors);
       setErrors(found);
       if (countErrors(found, childPath("", active)) === 0) {
         show(sections.find(([name]) => countErrors(found, childPath("", name)) > 0)?.[0] ?? active);
       }
-    } else if (status === 409) {
-      setProblem({ conflict: true });
-    } else {
-      setProblem({ message: status === 401 ? SIGNED_OUT : `Not saved. ${answer.error}.` });
+    }
+  }
+
+  async function restore(version) {
+    const answer = await commit("restore", { commit: version });
+    if (answer.status === 200) {
+      setSavedText(JSON.stringify(answer.data));
+      setForm(toForm(answer.data));
+    } else if (answer.status === 422) {
+      const [{ pointer, message }] = answer.errors;
+      const others = answer.errors.length > 1 ? `, and ${plural(answer.errors.length - 1, "more problem")}` : "";
+      setProblem({ message: `Not restored. This version does not fit the site's current rules: ${pointer} ${message}${others}.` });
     }
   }
 
@@ -213,23 +210,38 @@ export default function Editor({ slug, schema, data, sha: loadedSha }) {
           {sections.map(([name, property]) => {
             const count = countErrors(errors, childPath("", name));
             return (
-              <button key={name} type="button" aria-current={name === active || undefined} onClick={() => show(name)}>
+              <button key={name} type="button" aria-current={(name === active && !isHistoryOpen) || undefined} onClick={() => show(name)}>
                 {property.title ?? name}
                 {count > 0 && <span className={ui.error}>{plural(count, "error")}</span>}
               </button>
             );
           })}
+          <button
+            type="button"
+            className={styles.historyButton}
+            aria-current={isHistoryOpen || undefined}
+            onClick={() => {
+              setIsHistoryOpen(true);
+              window.scrollTo(0, 0);
+            }}
+          >
+            Previous versions
+          </button>
         </nav>
         <fieldset disabled={saving} className={`${ui.panel} ${styles.section}`}>
-          <Field
-            key={active}
-            isSection
-            schema={activeSchema}
-            name={active}
-            path={childPath("", active)}
-            value={form[active]}
-            onChange={(value) => setForm((current) => ({ ...current, [active]: value }))}
-          />
+          {isHistoryOpen ? (
+            <History key={sha} slug={slug} isDirty={dirty} onRestore={restore} />
+          ) : (
+            <Field
+              key={active}
+              isSection
+              schema={activeSchema}
+              name={active}
+              path={childPath("", active)}
+              value={form[active]}
+              onChange={(value) => setForm((current) => ({ ...current, [active]: value }))}
+            />
+          )}
         </fieldset>
       </div>
 

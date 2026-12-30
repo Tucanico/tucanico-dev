@@ -1,5 +1,6 @@
 const API = "https://api.github.com";
 const TIMEOUT_MS = 15000;
+const PREVIOUS_VERSIONS = 10;
 
 // Its message is shown on the page.
 export class GitHubError extends Error {}
@@ -34,10 +35,10 @@ function explain(status, { repo, tokenEnv }) {
   return `GitHub answered HTTP ${status}`;
 }
 
-const contentsPath = (site, file) => `contents/${encodePath(file)}?ref=${encodeURIComponent(site.branch)}`;
+const contentsPath = (site, file, ref = site.branch) => `contents/${encodePath(file)}?ref=${encodeURIComponent(ref)}`;
 
-export async function readFile(site, file) {
-  const response = await request(site, contentsPath(site, file));
+export async function readFile(site, file, ref) {
+  const response = await request(site, contentsPath(site, file, ref));
   if (!response.ok) throw new GitHubError(explain(response.status, site));
   const { sha, content, encoding } = await response.json();
   // GitHub leaves the content out of files over 1 MB.
@@ -69,6 +70,19 @@ export async function commitFile(site, { text, sha, message }) {
 
   const { commit, content } = await response.json();
   return { commit: commit.sha, url: commit.html_url, sha: content.sha };
+}
+
+// The current version of the content, then the ones before it, newest first.
+export async function listVersions(site) {
+  const query = new URLSearchParams({ sha: site.branch, path: site.file, per_page: 1 + PREVIOUS_VERSIONS });
+  const response = await request(site, `commits?${query}`);
+  if (!response.ok) throw new GitHubError(explain(response.status, site));
+  return (await response.json()).map(({ sha, html_url, commit }) => ({
+    commit: sha,
+    url: html_url,
+    at: commit.committer.date,
+    message: commit.message.split("\n")[0],
+  }));
 }
 
 // True when `version` is `commit` or was made after it.

@@ -48,6 +48,16 @@
   font-size: 0.8125rem;
 }
 
+/* Not a part of the content, so it stands apart from the sections. */
+.menu .historyButton {
+  margin-top: 1rem;
+  color: var(--muted);
+}
+
+.menu .historyButton[aria-current] {
+  color: #000;
+}
+
 .section {
   margin: 0;
   border: 0;
@@ -243,6 +253,27 @@
   cursor: default;
 }
 
+.version {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+}
+
+.version > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.version p {
+  margin: 0;
+}
+
+.version > :last-child {
+  flex: none;
+}
+
 .linkButton {
   padding: 0;
   border: 0;
@@ -308,6 +339,11 @@
   margin-top: 1.25rem;
 }
 
+.dialogButtons button {
+  padding: 0.5rem 1.1rem;
+  font-size: 0.9375rem;
+}
+
 @media (max-width: 720px) {
   .columns {
     grid-template-columns: minmax(0, 1fr);
@@ -316,6 +352,10 @@
   .menu {
     position: static;
     flex-flow: row wrap;
+  }
+
+  .menu .historyButton {
+    margin-top: 0;
   }
 
   .section {
@@ -346,6 +386,13 @@
 
   .entryButtons button {
     width: 1.75rem;
+  }
+
+  .version {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.6rem;
+    padding-inline: 0.75rem;
   }
 
   .saveBar {

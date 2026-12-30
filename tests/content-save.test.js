@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { GET as history } from "../app/admin/content/[site]/history/route";
 import { GET as published } from "../app/admin/content/[site]/published/route";
+import { POST as restore } from "../app/admin/content/[site]/restore/route";
 import { POST as save } from "../app/admin/content/[site]/save/route";
 import { createSession } from "../app/admin/session";
 import { content, schema } from "./content.fixtures";
@@ -8,8 +10,15 @@ let session;
 vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => session && { value: session } }) }));
 
 const COMMIT = "0123456789abcdef0123456789abcdef01234567";
+const OLD_COMMIT = "89abcdef0123456789abcdef0123456789abcdef";
 const text = (data) => `${JSON.stringify(data, null, 2)}\n`;
 const file = (data, sha) => Response.json({ sha, encoding: "base64", content: Buffer.from(text(data)).toString("base64") });
+
+const toCommit = (sha) => ({
+  sha,
+  html_url: `https://github.com/${sha}`,
+  commit: { message: "content: update a\n\nDetails", committer: { date: "2026-01-01T00:00:00Z" } },
+});
 
 let github;
 
@@ -22,6 +31,7 @@ beforeEach(() => {
     sha: "sha-1",
     version: "fedcba9",
     order: "behind",
+    old: { ...content(), header: { heading: "Old" } },
     put: () => Response.json({ commit: { sha: COMMIT, html_url: "https://github.com/c" }, content: { sha: "sha-2" } }),
   };
   vi.stubGlobal(
@@ -29,6 +39,8 @@ beforeEach(() => {
     vi.fn(async (url, options) => {
       if (options.method === "PUT") return github.put();
       if (url.includes("content.schema.json")) return file(schema, "schema");
+      if (url.includes("/commits?")) return Response.json([COMMIT, OLD_COMMIT].map(toCommit));
+      if (url.includes(`ref=${OLD_COMMIT}`)) return file(github.old, "sha-0");
       if (url.includes("projects.json")) return file(content(), github.sha);
       if (url.includes("/compare/")) return Response.json({ status: github.order });
       if (url.endsWith("/api/status")) return Response.json({ deploy: { version: github.version } });
@@ -148,4 +160,55 @@ test("the published check needs a session and a real commit", async () => {
   expect((await isLive("main"))[0]).toBe(400);
   session = undefined;
   expect((await isLive())[0]).toBe(401);
+});
+
+async function postRestore(commit = OLD_COMMIT, { origin = "https://admin.example.com", sha = "sha-1" } = {}) {
+  const request = new Request("https://admin.example.com/content/portfolio/restore", {
+    method: "POST",
+    headers: { host: "admin.example.com", origin },
+    body: JSON.stringify({ sha, commit }),
+  });
+  const response = await restore(request, { params: Promise.resolve({ site: "portfolio" }) });
+  return { status: response.status, body: await response.json() };
+}
+
+test("a restored version is a new commit on top of the current one", async () => {
+  const { status, body } = await postRestore();
+  expect(status).toBe(200);
+  expect(body).toEqual({ commit: COMMIT, url: "https://github.com/c", sha: "sha-2", data: github.old });
+  const sent = JSON.parse(puts()[0][1].body);
+  expect(sent).toMatchObject({ sha: "sha-1", branch: "main", message: "content: restore version 89abcde" });
+  expect(Buffer.from(sent.content, "base64").toString()).toBe(text(github.old));
+});
+
+test("a version is not restored without a session, from another site or over a newer file", async () => {
+  expect((await postRestore(OLD_COMMIT, { sha: "old" })).status).toBe(409);
+  expect((await postRestore(OLD_COMMIT, { origin: "https://tv.example.com" })).status).toBe(403);
+  session = undefined;
+  expect((await postRestore()).status).toBe(401);
+  expect(puts()).toHaveLength(0);
+});
+
+test("only a version from the list can be restored", async () => {
+  for (const commit of ["f".repeat(40), "main", null]) expect((await postRestore(commit)).status).toBe(502);
+  expect(puts()).toHaveLength(0);
+});
+
+test("a version that breaks today's rules is refused", async () => {
+  delete github.old.header.heading;
+  const { status, body } = await postRestore();
+  expect(status).toBe(422);
+  expect(body.errors).toEqual([{ pointer: "/header/heading", message: "Missing" }]);
+  expect(puts()).toHaveLength(0);
+});
+
+test("the list of versions needs a session and shows one line for each", async () => {
+  const ask = () => history(new Request("https://admin.example.com/"), { params: Promise.resolve({ site: "portfolio" }) });
+  const { versions } = await (await ask()).json();
+  expect(versions.map(({ commit, message }) => [commit, message])).toEqual([
+    [COMMIT, "content: update a"],
+    [OLD_COMMIT, "content: update a"],
+  ]);
+  session = undefined;
+  expect((await ask()).status).toBe(401);
 });

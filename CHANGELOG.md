@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-30 12:53 — feat(admin): previous versions in the content editor
+
+A save goes live at once, and going back meant using GitHub. The editor now lists the current version and the ten before it, and can restore any of them. It asks first and names what would be undone. The old version is saved as a new commit, so nothing leaves the history. Restoring shares every check with saving, and only accepts a version from the list: GitHub also serves commits of forks through a repository's own address. A version that breaks today's rules is refused.
+
 ## 2026-12-30 12:46 — feat(site): a page for the apps
 
 `tucanico.dev` was empty. It now shows the public apps, with a picture and a line for each, and says whether they all work. The status comes from the monitors the admin already reads, through `/up`, which answers with nothing but the names of the apps that are down and asks Better Stack at most once a minute. It is loaded after the page, so a slow answer never delays it. The line stays hidden rather than guess when an app is not watched.

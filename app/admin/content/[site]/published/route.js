@@ -1,8 +1,7 @@
 import { getJson } from "../../../status";
 import { findSite, hasSession } from "../../access";
+import { answer } from "../../edit";
 import { includesCommit } from "../../github";
-
-const answer = (status, body) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 
 // Tells whether the live site already runs a commit.
 export async function GET(request, { params }) {
