@@ -35,9 +35,9 @@ export const apps: AppConfig[] = [
     links: [github("bufala"), ...vercel("bufala"), { label: "Email worker", url: CLOUDFLARE }],
   },
   {
-    name: "Arda Archive",
-    url: "https://arda-archive.tucanico.workers.dev/",
-    statusUrl: "https://arda-archive.tucanico.workers.dev/api/status",
+    name: "The Hither Lands",
+    url: "https://thehitherlands.com/",
+    statusUrl: "https://thehitherlands.com/api/status",
     statusTokenEnv: "ARDA_STATUS_TOKEN",
     monitorIdEnv: "BETTERSTACK_ARDA_MONITOR_ID",
     links: [

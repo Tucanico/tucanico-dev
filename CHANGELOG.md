@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-31 14:36 — chore: Arda Archive is now The Hither Lands
+
+The app has a new name and its own domain, `thehitherlands.com`. The public page and the admin use both. The variables keep `ARDA` in their names, because Vercel already has them that way, and the repository link stays, because the repository was not renamed.
+
 ## 2026-12-30 15:26 — chore(admin): sign-in limit in Vercel's Firewall
 
 The limit in the code counts on each server instance, so someone could get more tries than it allows. A Firewall rule in the Vercel project now also stops an address after 10 requests to `/signin/submit` in 10 minutes. Checked on the live site: the eleventh request gets a 429.

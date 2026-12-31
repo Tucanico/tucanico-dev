@@ -1,6 +1,6 @@
 import type { StaticImageData } from "next/image";
-import ardaArchive from "./images/arda-archive.jpg";
 import bufala from "./images/bufala.jpg";
+import theHitherLands from "./images/the-hither-lands.jpg";
 import vidbase from "./images/vidbase.png";
 import veryBadJokes from "./images/very-bad-jokes.jpg";
 
@@ -23,10 +23,10 @@ export const sites: Site[] = [
     monitorIdEnv: "BETTERSTACK_BUFALA_MONITOR_ID",
   },
   {
-    name: "Arda Archive",
+    name: "The Hither Lands",
     text: "An unofficial fan map of Tolkien's world.",
-    url: "https://arda-archive.tucanico.workers.dev/",
-    image: ardaArchive,
+    url: "https://thehitherlands.com/",
+    image: theHitherLands,
     monitorIdEnv: "BETTERSTACK_ARDA_MONITOR_ID",
   },
   {

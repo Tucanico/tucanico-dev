@@ -120,7 +120,7 @@ test("an app that fails in another way the second time still counts", () => {
 });
 
 test("several apps share one email", () => {
-  const { subject, text } = toEmail([alertsOf(app([failing])), alertsOf(app([other], { name: "Arda Archive" }))]);
-  expect(subject).toBe("Needs attention: Bufala and Arda Archive");
-  expect(text).toContain("(http_401)\n\nArda Archive, ");
+  const { subject, text } = toEmail([alertsOf(app([failing])), alertsOf(app([other], { name: "The Hither Lands" }))]);
+  expect(subject).toBe("Needs attention: Bufala and The Hither Lands");
+  expect(text).toContain("(http_401)\n\nThe Hither Lands, ");
 });
